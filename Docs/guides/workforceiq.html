@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WorkforceIQ — Staffing &amp; Skills</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #F4F5F7;
+      color: #18181B;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row bg-[#F4F5F7] text-zinc-900">
+  <!-- Sidebar Navigation -->
+  <aside class="w-full lg:w-[252px] shrink-0 bg-[#FAF9F7] border-b lg:border-b-0 lg:border-r border-stone-200/90 flex flex-col justify-between">
+    <div>
+      <!-- Brand Header -->
+      <div class="h-14 px-5 border-b border-stone-200/80 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-md bg-zinc-900 flex items-center justify-center text-stone-50 font-semibold text-xs tracking-tight">W</div>
+          <div>
+            <div class="text-sm font-semibold text-zinc-900 tracking-tight leading-none">WorkforceIQ</div>
+            <div class="text-[11px] text-stone-500 mt-1">Staffing &amp; Skills</div>
+          </div>
+        </div>
+        <button type="button" onclick="toggleMobileNav()" class="lg:hidden px-2.5 py-1.5 rounded-md text-stone-600 hover:bg-stone-200/60 text-xs font-medium">Menu</button>
+      </div>
+
+      <div id="sidebarBody" class="hidden lg:block p-3.5 space-y-4">
+        <!-- Organization Switcher -->
+        <div id="tenantSwitcherBox" class="p-2.5 rounded-lg bg-white border border-stone-200/90 space-y-1">
+          <div class="flex items-center justify-between">
+            <label for="tenantSelector" class="text-[11px] font-medium text-stone-500">Organization</label>
+          </div>
+          <select id="tenantSelector" onchange="switchTenant(this.value)" class="w-full text-xs font-medium bg-stone-50/60 border border-stone-200 rounded-md px-2 py-1.5 text-zinc-900 focus:outline-none focus:border-zinc-500">
+            <option value="acme">Acme Tech Systems</option>
+            <option value="northstar">Northstar Cloud Labs</option>
+          </select>
+          <div id="tenantIndustryMeta" class="text-[11px] text-stone-500 pt-0.5">IT &amp; SaaS • 160 Employees</div>
+        </div>
+
+        <!-- Role View Switcher (3 Views Only) -->
+        <div class="p-2.5 rounded-lg bg-white border border-stone-200/90 space-y-1.5">
+          <label for="roleSelector" class="block text-[11px] font-medium text-stone-500">Role View</label>
+          <select id="roleSelector" onchange="switchRoleView(this.value)" class="w-full text-xs font-medium bg-stone-50/60 border border-stone-200 rounded-md px-2 py-1.5 text-zinc-900 focus:outline-none focus:border-zinc-500">
+            <option value="org_admin">Company Admin</option>
+            <option value="dept_manager">Department Manager</option>
+            <option value="employee">Employee</option>
+          </select>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav id="sidebarNavContainer" class="space-y-0.5"></nav>
+      </div>
+    </div>
+
+    <!-- Active User Footer -->
+    <div id="sidebarFooter" class="hidden lg:block p-3.5 border-t border-stone-200/80 space-y-3 bg-[#F4F3F0]/70">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div id="sidebarUserAvatar" class="w-7 h-7 rounded-md bg-zinc-900 text-stone-50 font-medium text-[11px] flex items-center justify-center shrink-0">MD</div>
+          <div class="min-w-0">
+            <div id="sidebarUserName" class="text-xs font-semibold text-zinc-900 truncate">Meera Deshmukh</div>
+            <div id="sidebarUserRole" class="text-[11px] text-stone-500 truncate">Company Admin</div>
+          </div>
+        </div>
+        <span id="sidebarScopeBadge" class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-stone-200/70 text-stone-700 shrink-0">Admin</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Header -->
+    <header class="h-14 bg-white border-b border-stone-200/90 px-5 sm:px-7 flex items-center justify-between gap-4 sticky top-0 z-30">
+      <div class="min-w-0">
+        <div class="flex items-center gap-1.5 text-[11px] text-stone-400">
+          <span id="breadcrumbTenant">Acme Tech Systems</span>
+          <span>/</span>
+          <span id="breadcrumbSection" class="text-stone-600 font-medium">Executive Overview</span>
+        </div>
+        <h1 id="pageTitle" class="text-sm sm:text-base font-semibold text-zinc-900 tracking-tight truncate">Executive Overview</h1>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="switchScreen('my_requests')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-stone-50 hover:bg-stone-100 text-zinc-700 border border-stone-200 text-xs font-medium transition">
+          <span>Requests</span>
+          <span id="headerMyRequestsBadge" class="px-1.5 py-0.2 rounded bg-stone-200/80 text-zinc-800 text-[10px] font-semibold tabular-nums">2</span>
+        </button>
+
+        <button type="button" onclick="switchScreen('login')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-white hover:bg-stone-50 text-zinc-800 border border-stone-300 text-xs font-medium transition">
+          <span>Sign In</span>
+        </button>
+
+        <button type="button" onclick="switchScreen('register')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-stone-50 text-xs font-medium transition">
+          <span>Register Company</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Status Notice Banner (replaces alert/confirm) -->
+    <div id="statusNoticeBar" class="hidden mx-5 sm:mx-7 mt-4 px-3.5 py-2.5 rounded-md bg-stone-100 border border-stone-300 text-xs text-zinc-800 flex items-center justify-between gap-3">
+      <span id="statusNoticeText"></span>
+      <button type="button" onclick="hideNotice()" class="text-[11px] font-medium text-stone-600 hover:text-zinc-900">Dismiss</button>
+    </div>
+
+    <!-- Main Screen Container -->
+    <main id="mainScreenContainer" class="flex-1 p-5 sm:p-7 space-y-6">
+      <!-- Screen 1: Executive Overview -->
+      <section id="screen-overview" class="space-y-6">
+        <div id="overviewKpiGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div id="overviewDeptBars" class="bg-white p-4 rounded-lg border border-stone-200/90 space-y-3"></div>
+          <div id="overviewPendingQueue" class="bg-white p-4 rounded-lg border border-stone-200/90 space-y-3"></div>
+        </div>
+
+        <div id="overviewUrgentCerts" class="bg-white p-4 rounded-lg border border-stone-200/90 space-y-3"></div>
+      </section>
+
+      <!-- Screen: Departments -->
+      <section id="screen-departments" class="hidden space-y-5">
+        <div class="bg-white p-5 rounded-lg border border-stone-200/90 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold text-zinc-900">Departments</h2>
+              <p class="text-xs text-stone-500 mt-0.5">Manage active and inactive departments and headcount.</p>
+            </div>
+            <span id="deptCountLabel" class="text-xs text-stone-500 tabular-nums"></span>
+          </div>
+
+          <div class="overflow-x-auto border border-stone-200/80 rounded-md">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-stone-50 border-b border-stone-200/80 text-stone-500">
+                  <th class="py-2.5 px-3.5 font-medium">Department</th>
+                  <th class="py-2.5 px-3.5 font-medium">Lead</th>
+                  <th class="py-2.5 px-3.5 font-medium">Staff</th>
+                  <th class="py-2.5 px-3.5 font-medium">Utilization</th>
+                  <th class="py-2.5 px-3.5 font-medium">Status</th>
+                  <th class="py-2.5 px-3.5 font-medium text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="departmentsTableBody" class="divide-y divide-stone-100"></tbody>
+            </table>
+          </div>
+
+          <!-- Department Status Change History Panel -->
+          <div id="deptStatusHistoryPanel" class="hidden p-4 rounded-md bg-stone-50 border border-stone-200/90 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-semibold text-zinc-900">
+                Status History — <span id="deptHistoryTitle" class="font-medium text-stone-600"></span>
+              </div>
+              <button type="button" onclick="closeDeptHistory()" class="text-[11px] font-medium text-stone-500 hover:text-zinc-900">Close</button>
+            </div>
+            <div id="deptHistoryList" class="divide-y divide-stone-200/70 text-xs"></div>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-lg border border-stone-200/90 space-y-3.5">
+          <h3 class="text-xs font-semibold text-zinc-900">Onboard New Department</h3>
+          <form onsubmit="handleAddDepartment(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <input id="newDeptName" type="text" required placeholder="Department name" class="text-xs bg-stone-50 border border-stone-200 rounded-md px-3 py-2 text-zinc-900 focus:outline-none focus:bg-white focus:border-zinc-500" />
+            <input id="newDeptLead" type="text" required placeholder="Department lead" class="text-xs bg-stone-50 border border-stone-200 rounded-md px-3 py-2 text-zinc-900 focus:outline-none focus:bg-white focus:border-zinc-500" />
+            <select id="newDeptStatus" class="text-xs bg-stone-50 border border-stone-200 rounded-md px-3 py-2 text-zinc-900 focus:outline-none focus:bg-white focus:border-zinc-500">
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+            <button type="submit" class="px-3.5 py-2 rounded-md bg-zinc-900 hover:bg-zinc-800 text-stone-50 text-xs font-medium transition">Add Department</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Screen: Employee Management -->
+      <section id="screen-employee_mgmt" class="hidden space-y-5">
+        <div class="bg-white p-5 rounded-lg border border-stone-200/90 space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-semibold text-zinc-900">Employee Management</h2>
+              <p class="text-xs text-stone-500 mt-0.5">Manage employee roster, department assignments, allocation percentages, and status.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="mgmtDeptFilter" onchange="renderEmployeeMgmt()" class="text-xs bg-stone-50 border border-stone-200 rounded-md px-2.5 py-1.5 text-zinc-900 focus:outline-none focus:bg-white focus:border-zinc-500">
+                <option value="all">All Departments</option>
+              </select>
+              <input id="mgmtSearchInput" type="text" oninput="renderEmployeeMgmt()" placeholder="Search employee name, email, or role..." class="w-full sm:w-60 text-xs bg-stone-50 border border-stone-200 rounded-md px-3 py-1.5 text-zinc-900 focus:outline-none focus:bg-white focus:border-zinc-500" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+            <div class="flex items-center gap-2">
+              <input id="csvFileInput" type="file" accept=".csv,text/csv" onchange="handleDirectCsvUpload(event)" class="hidden" />
+              <button type="button" onclick="document.getElementById('csvFileInput').click()" class="px-3.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-stone-50 text-xs font-medium transition">Upload CSV</button>
+              <button type="button" onclick="downloadCsvTemplate()" class="px-2.5 py-1.5 rounded-md border border-stone-200 bg-stone-50 hover:bg-stone-100 text-xs font-medium text-stone-600 hover:text-zinc-900 transition">Sample CSV</button>
+            </div>
+            <span class="text-[11px] text-stone-400">Columns: name, email, role, department, allocation</span>
+          </div>
+
+          <div class="overflow-x-auto border border-stone-200/80 rounded-md">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-stone-50 border-b border-stone-200/80 text-stone-500">
+                  <th class="py-2.5 px-3.5 font-medium">Employee</th>
+                  <th class="py-2.5 px-3.5 font-medium">Work Email</th>
+                  <th class="py-2.5 px-3.5 font-medium">Department</th>
+                  <th class="py-2.5 px-3.5 font-medium">Allocation</th>
+                  <th class="py-2.5 px-3.5 font-medium">Status</th>
+                  <th class="py-2.5 px-3.5 font-medium text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="employeeMgmtTableBody" class="divide-y divide-stone-100"></tbody>
+            </table>
+          </div>
+
+          <!-- Inline Edit Employee Drawer/Panel -->
+          <div id="editEmployeePanel" class="hidden p-4 rounded-md bg-stone-50 border border-stone-200/90 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="text-xs font-semibold text-zinc-900">Edit Employee — <span id="editEmpHeaderName" class="font-medium text-stone-600"></span></div>
+              <button type="button" onclick="closeEditEmployee()" class="text-[11px] font-medium text-stone-500 hover:text-zinc-900">Close</button>
+            </div>
+            <form onsubmit="handleSaveEmployeeEdit(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+              <input id="editEmpEmail" type="email" required placeholder="Work email" class="text-xs bg-white border border-stone-200 rounded-md px-3 py-2 text-zinc-900 focus:outline-none focus:border-zinc-500" />
+              <input id="editEmpRole" type="text" required placeholder="Job title" class="text-xs bg-white border border-stone-200 rounded-md px-3 py-2 text-zinc-900 focus:outline-none focus:border-zinc-500" />
+              <select id="editEmpDept" class="text-xs bg-white border border-stone-200 rounded-md px-3 py-2 text-zinc-900 focus:outline-none focus:border-zinc-500"></select>
+              <input id="editEmpAlloc" type="number" min="0" max="100" step="5" required placeholder="Allocation %" class="text-xs bg-white border border-stone-200 rounded-md px-3 py-2 text-zinc-900 focus:outline-none focus:border-zinc-500" />
+              <button type="submit" class="px-3.5 py-2 rounded-md bg-zinc-900 hover:bg-zinc-800 text-stone-50 text-xs font-medium transition">Save Changes</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-lg border border-stone-200/90 space-y-3.5">
+          <div>
+            <h3 class="text-xs font-semibold text-zinc-900">Add New Employee</h3>
+            <p class="text-[11px] text-stone-500 mt-0.5">Onboard a new employee with a work email so they can sign in to the portal.</p>
+          </div>
+          <form onsubmit="handleAddEmployee(event)" class="grid grid-cols-1 sm:grid-cols-6 gap-3">
+            <input id="newEmpName" type="text" required placeholder="Full name" class="text-xs bg-stone-50 border border-stone-200 rounded-md px-3 py-2 text-zinc-900 focus:outline-none focus:bg-white focus:border-zinc-500" />
+            <input id="newEmpEmail" type="email" required placeholder="Work email" class="text-xs bg-stone-50 border border-stone-200 rounded-md px-3 py-2 text-zinc-900 focus:outline-none focus:bg-white focus:border-zinc-500" />
+            <input id="newEmpRole" type="text" required placeholder="Role / Title" class="text-xs bg-stone-50 border border-stone-200 rounded-md px-3 py-2 text-zinc-900 focus:outline-none focus:bg-white focus:border-zinc-500" />
+            <select id="newEmpDept" class="text-xs bg-stone-50 border border-stone-200 rounded-md px-3 py-2 text-zinc-900 focus:outline-none focus:bg-white focus:border-zinc-500"></select>
+            <input id="newEmpAlloc" type="number" min="0" max="100" step="5" value="75" required placeholder="Alloc %" class="text-xs bg-stone-50 border border-stone-200 rounded-md px-3 py-2 text-zinc-900 focus:outline-none focus:bg-white focus:border-zinc-500" />
+            <button type="submit" class="px-3.5 py-2 rounded-md bg-zinc-900 hover:bg-zinc-800 text-stone-50 text-xs font-medium transition">Add Employee</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Screen: Employees & Skill Matrix -->
+      <section id="screen-employees" class="hidden space-y-5">
+        <div class="bg-white p-5 rounded-lg border border-stone-200/90 space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-semibold text-zinc-900">Employees &amp; Skill Matrix</h2>
+              <p class="text-xs text-stone-500 mt-0.5">Review skill proficiency levels, filter staff, and log skill updates.</p>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <select id="skillLevelFilter" onchange="renderEmployees()" class="text-xs bg-stone-50 border border-stone-200 rounded-md px-2.5 py-1.5 text-zinc-900 focus:outline-none focus:bg-white focus:border-zinc-500">
+                <option value="all">All Proficiency Levels</option>
+                <option value="Expert">Expert</option>
+                <option value="Advanced">Advanced</option>
+                <option value="Intermediate">Intermediate</option>
+              </select>
+              <input id="employeeFilterInput" type="text" oninput="renderEmployees()" placeholder="Filter by name, department, or skill..." class="w-full sm:w-64 text-xs bg-stone-50 border border-stone-200 rounded-md px-3 py-1.5 text-zinc-900 focus:outline-none focus:bg-white focus:border-zinc-500" />
+            </div>
+          </div>
+
+          <div id="skillMatrixSummaryBar" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"></div>
+
+          <div class="overflow-x-auto border border-stone-200/80 rounded-md">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-stone-50 border-b border-stone-200/80 text-stone-500">
+                  <th class="py-2.5 px-3.5 font-medium">Employee</th>
+                  <th class="py-2.5 px-3.5 font-medium">Department</th>
+                  <th class="py-2.5 px-3.5 font-medium">Skills &amp; Proficiency</th>
+                  <th class="py-2.5 px-3.5 font-medium">Allocation</th>
+                  <th class="py-2.5 px-3.5 font-medium text-right">Skill Update</th>
+                </tr>
+              </thead>
+              <tbody id="employeesTableBody" class="divide-y divide-stone-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-lg border border-stone-200/90 space-y-3.5">
+          <div>
+            <h3 class="text-xs font-semibold text-zinc-900">Add or Update Employee Skill</h3>
+            <p class="text-[11px] text-stone-500 mt-0.5">Select a team member and assign a skill with proficiency level.</p>
+          </div>
+          <form onsubmit="handleAddEmployeeSkill(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <select id="skillTargetEmployee" class="text-xs bg-stone-50 border border-stone-200 rounded-md px-3 py-2 text-zinc-900 focus:outline-none focus:bg-white focus:border-zinc-500"></select>
+            <input id="newSkillName" type="text" required placeholder="Skill (e.g. TypeScript, SQL)" class="text-xs bg-stone-50 border border-stone-200 rounded-md px-3 py-2 text-zinc-900 focus:outline-none focus:bg-white focus:border-zinc-500" />
+            <select id="newSkillLevel" class="text-xs bg-stone-50 border border-stone-200 rounded-md px-3 py-2 text-zinc-900 focus:outline-none focus:bg-white focus:border-zinc-500">
+              <option value="Expert">Expert</option>
+              <option value="Advanced" selected>Advanced</option>
+              <option value="Intermediate">Intermediate</option>
+            </select>
+            <button type="submit" class="px-3.5 py-2 rounded-md bg-zinc-900 hover:bg-zinc-800 text-stone-50 text-xs font-medium transition">Save Skill</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Screen: Project Matching -->
+      <section id="screen-projects" class="hidden space-y-4">
+        <div class="bg-white p-5 rounded-lg border border-stone-200/90 space-y-4">
+          <div>
+            <h2 class="text-sm font-semibold text-zinc-900">Project Matching</h2>
+            <p class="text-xs text-stone-500 mt-0.5">Match open project needs against available staff capacity and skills.</p>
+          </div>
+          <div id="projectsListContainer" class="divide-y divide-stone-100"></div>
+        </div>
+      </section>
+
+      <!-- Screen 2: Simple Centered Sign In -->
+      <section id="screen-login" class="hidden max-w-md mx-auto w-full pt-4">
+        <div class="bg-white p-6 rounded-lg border border-stone-200/90 space-y-4">
+          <div>
+            <h2 class="text-base font-semibold text-zinc-900">Sign In</h2>
+            <p class="text-xs text-stone-500 mt-1">Enter your work email and password to continue.</p>
+          </div>
+          <form onsubmit="handleLoginSubmit(event)" class="space-y-3.5">
+            <div>
+              <label for="loginEmail" class="block text-xs font-medium text-zinc-700 mb-1">Work Email</label>
+              <input id="loginEmail" type="email" required value="meera@acmetech.io" placeholder="name@company.io" class="w-full text-xs bg-stone-50 border border-stone-200 rounded-md px-3 py-2 text-zinc-900 focus:outline-none focus:bg-white focus:border-zinc-500" />
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="loginPassword" class="block text-xs font-medium text-zinc-700">Password</label>
+                <button type="button" onclick="togglePasswordVisibility()" class="text-[11px] text-stone-500 hover:text-zinc-900">Show / Hide</button>
+              </div>
+              <input id="loginPassword" type="password" required value="••••••••••••" class="w-full text-xs bg-stone-50 border border-stone-200 rounded-md px-3 py-2 text-zinc-900 focus:outline-none focus:bg-white focus:border-zinc-500" />
+            </div>
+            <div class="p-3 rounded-md bg-stone-50 border border-stone-200/80 space-y-1.5">
+              <div class="text-[11px] font-medium text-zinc-800">Employee Sign-In Access</div>
+              <p class="text-[11px] text-stone-500 leading-relaxed">
+                Any active employee added in <span class="font-medium text-zinc-700">Employee Management</span> can sign in with their registered work email (e.g. <button type="button" onclick="fillDemoLogin('ananya@acmetech.io')" class="underline text-zinc-800 hover:text-zinc-900">ananya@acmetech.io</button>).
+              </p>
+            </div>
+            <div class="pt-1 flex items-center justify-between gap-2">
+              <button type="submit" class="px-3.5 py-2 rounded-md bg-zinc-900 hover:bg-zinc-800 text-stone-50 text-xs font-medium transition">Sign In</button>
+              <button type="button" onclick="switchScreen('register')" class="text-xs text-stone-600 hover:text-zinc-900 font-medium">Register a company</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Screen 3: Company Registration -->
+      <section id="screen-register" class="hidden max-w-xl mx-auto w-full pt-2">
+        <div class="bg-white p-6 rounded-lg border border-stone-200/90 space-y-4">
+          <div>
+            <h2 class="text-base font-semibold text-zinc-900">Register Company</h2>
+            <p class="text-xs text-stone-500 mt-1">Set up a new organization workspace and primary administrator account.</p>
+          </div>
+          <form onsubmit="handleCompanyRegister(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2">
+              <label for="regCompanyName" class="block text-xs font-medium text-zinc-700 mb-1">Company Name</label>
+              <input id="regCompanyName" type="text" required placeholder="Harborline Software" class="w-full text-xs bg-stone-50 border border-stone-200 rounded-md px-3 py-2 text-zinc-900 focus:outline-none focus:bg-white focus:border-zinc-500" />
+            </div>
+            <div>
+              <label for="regIndustry" class="block text-xs font-medium text-zinc-700 mb-1">Industry</label>
+              <input id="regIndustry" type="text" required placeholder="Enterprise Software" class="w-full text-xs bg-stone-50 border border-stone-200 rounded-md px-3 py-2 text-zinc-900 focus:outline-none focus:bg-white focus:border-zinc-500" />
+            </div>
+            <div>
+              <label for="regHeadcount" class="block text-xs font-medium text-zinc-700 mb-1">Estimated Headcount</label>
+              <input id="regHeadcount" type="number" min="1" required value="85" class="w-full text-xs bg-stone-50 border border-stone-200 rounded-md px-3 py-2 text-zinc-900 focus:outline-none focus:bg-white focus:border-zinc-500" />
+            </div>
+            <div>
+              <label for="regAdminName" class="block text-xs font-medium text-zinc-700 mb-1">Admin Full Name</label>
+              <input id="regAdminName" type="text" required placeholder="Rohan Kulkarni" class="w-full text-xs bg-stone-50 border border-stone-200 rounded-md px-3 py-2 text-zinc-900 focus:outline-none focus:bg-white focus:border-zinc-500" />
+            </div>
+            <div>
+              <label for="regAdminEmail" class="block text-xs font-medium text-zinc-700 mb-1">Admin Work Email</label>
+              <input id="regAdminEmail" type="email" required placeholder="rohan@harborline.io" class="w-full text-xs bg-stone-50 border border-stone-200 rounded-md px-3 py-2 text-zinc-900 focus:outline-none focus:bg-white focus:border-zinc-500" />
+            </div>
+            <div class="sm:col-span-2 flex items-center justify-between pt-2">
+              <button type="submit" class="px-4 py-2 rounded-md bg-zinc-900 hover:bg-zinc-800 text-stone-50 text-xs font-medium transition">Create Workspace</button>
+              <button type="button" onclick="switchScreen('login')" class="text-xs text-stone-600 hover:text-zinc-900 font-medium">Back to Sign In</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Screen 4: Requests -->
+      <section id="screen-my_requests" class="hidden space-y-4">
+        <div class="bg-white p-5 rounded-lg border border-stone-200/90 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-zinc-900">Staffing &amp; Allocation Requests</h2>
+            <span id="requestsCountLabel" class="text-xs text-stone-500 tabular-nums">2 active</span>
+          </div>
+          <div id="requestsListContainer" class="divide-y divide-stone-100"></div>
+        </div>
+
+        <div class="bg-white p-5 rounded-lg border border-stone-200/90 space-y-3.5">
+          <div>
+            <h3 class="text-xs font-semibold text-zinc-900">New Staffing Request</h3>
+            <p class="text-[11px] text-stone-500 mt-0.5">Submit a new role or allocation request for the current organization.</p>
+          </div>
+          <form onsubmit="handleAddRequest(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input id="newRequestTitle" type="text" required placeholder="Request title or role needed" class="sm:col-span-2 text-xs bg-stone-50 border border-stone-200 rounded-md px-3 py-2 text-zinc-900 focus:outline-none focus:bg-white focus:border-zinc-500" />
+            <button type="submit" class="px-3.5 py-2 rounded-md bg-zinc-900 hover:bg-zinc-800 text-stone-50 text-xs font-medium transition">Add Request</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const tenantsData = {
+      acme: {
+        name: 'Acme Tech Systems',
+        meta: 'IT & SaaS • 160 Employees',
+        kpis: [
+          { label: 'Tracked Staff', val: '160', trend: '+6', sub: 'Across active departments' },
+          { label: 'Avg Utilization', val: '78%', trend: '78%', sub: 'Current allocation cycle' },
+          { label: 'Open Staffing', val: '4', trend: '4', sub: 'Pending assignment' },
+          { label: 'Skill Coverage', val: '86%', trend: '86%', sub: 'Core role readiness' }
+        ],
+        departments: [
+          {
+            name: 'Platform Engineering',
+            lead: 'Siddharth Joshi',
+            headcount: 64,
+            util: '82%',
+            status: 'Active',
+            history: [{ status: 'Active', by: 'Meera Deshmukh', at: 'Initial onboarding' }]
+          },
+          {
+            name: 'Product & Design',
+            lead: 'Neha Kapoor',
+            headcount: 42,
+            util: '74%',
+            status: 'Active',
+            history: [{ status: 'Active', by: 'Meera Deshmukh', at: 'Initial onboarding' }]
+          },
+          {
+            name: 'Cloud & Security',
+            lead: 'Rohan Kulkarni',
+            headcount: 54,
+            util: '79%',
+            status: 'Active',
+            history: [{ status: 'Active', by: 'Meera Deshmukh', at: 'Initial onboarding' }]
+          }
+        ],
+        employees: [
+          {
+            name: 'Ananya Verma',
+            email: 'ananya@acmetech.io',
+            role: 'Staff Frontend Engineer',
+            dept: 'Platform Engineering',
+            skills: [
+              { name: 'React', level: 'Expert' },
+              { name: 'TypeScript', level: 'Expert' },
+              { name: 'Design Systems', level: 'Advanced' }
+            ],
+            alloc: '80%'
+          },
+          {
+            name: 'Karthik Menon',
+            email: 'karthik@acmetech.io',
+            role: 'Cloud Infrastructure Lead',
+            dept: 'Cloud & Security',
+            skills: [
+              { name: 'Kubernetes', level: 'Expert' },
+              { name: 'Terraform', level: 'Advanced' },
+              { name: 'AWS', level: 'Expert' }
+            ],
+            alloc: '85%'
+          },
+          {
+            name: 'Priya Nair',
+            email: 'priya@acmetech.io',
+            role: 'Product Designer',
+            dept: 'Product & Design',
+            skills: [
+              { name: 'Figma', level: 'Expert' },
+              { name: 'User Research', level: 'Advanced' },
+              { name: 'Prototyping', level: 'Intermediate' }
+            ],
+            alloc: '70%'
+          },
+          {
+            name: 'Vikramaditya Rao',
+            email: 'vikram@acmetech.io',
+            role: 'Backend Engineer',
+            dept: 'Platform Engineering',
+            skills: [
+              { name: 'Node.js', level: 'Advanced' },
+              { name: 'PostgreSQL', level: 'Advanced' },
+              { name: 'Redis', level: 'Intermediate' }
+            ],
+            alloc: '75%'
+          }
+        ],
+        projects: [
+          { code: 'PRJ-12', name: 'Billing & Entitlements Revamp', reqSkills: 'React, TypeScript, PostgreSQL', match: 'Ananya Verma (20% open), Vikramaditya Rao (25% open)' },
+          { code: 'PRJ-19', name: 'Multi-Region Failover Hardening', reqSkills: 'Kubernetes, Terraform, AWS', match: 'Karthik Menon (15% open)' }
+        ],
+        openings: [
+          { role: 'Senior Frontend Engineer', need: '2 needed' },
+          { role: 'Data Reliability Lead', need: '1 needed' },
+          { role: 'Solutions Architect', need: '1 needed' }
+        ],
+        notes: [
+          'Q4 staffing plan aligned across Platform and Cloud engineering teams.',
+          'Two contractor extensions scheduled for review before month-end.'
+        ],
+        requests: [
+          { id: 'REQ-104', title: 'Frontend Engineer for Billing Revamp', status: 'Open' },
+          { id: 'REQ-105', title: 'Security Reviewer for API Gateway', status: 'In Review' }
+        ]
+      },
+      northstar: {
+        name: 'Northstar Cloud Labs',
+        meta: 'Cloud Infrastructure • 94 Employees',
+        kpis: [
+          { label: 'Tracked Staff', val: '94', trend: '+3', sub: 'Across active departments' },
+          { label: 'Avg Utilization', val: '81%', trend: '81%', sub: 'Current allocation cycle' },
+          { label: 'Open Staffing', val: '2', trend: '2', sub: 'Pending assignment' },
+          { label: 'Skill Coverage', val: '89%', trend: '89%', sub: 'Core role readiness' }
+        ],
+        departments: [
+          {
+            name: 'Distributed Systems',
+            lead: 'Devika Sen',
+            headcount: 52,
+            util: '85%',
+            status: 'Active',
+            history: [{ status: 'Active', by: 'Meera Deshmukh', at: 'Initial onboarding' }]
+          },
+          {
+            name: 'Developer Experience',
+            lead: 'Tarun Bajaj',
+            headcount: 42,
+            util: '76%',
+            status: 'Active',
+            history: [{ status: 'Active', by: 'Meera Deshmukh', at: 'Initial onboarding' }]
+          }
+        ],
+        employees: [
+          {
+            name: 'Devika Sen',
+            email: 'devika@northstarcloud.io',
+            role: 'Principal Systems Engineer',
+            dept: 'Distributed Systems',
+            skills: [
+              { name: 'Go', level: 'Expert' },
+              { name: 'Raft', level: 'Advanced' },
+              { name: 'Linux', level: 'Expert' }
+            ],
+            alloc: '85%'
+          },
+          {
+            name: 'Tarun Bajaj',
+            email: 'tarun@northstarcloud.io',
+            role: 'DX Engineer',
+            dept: 'Developer Experience',
+            skills: [
+              { name: 'CLI Tooling', level: 'Advanced' },
+              { name: 'CI/CD', level: 'Expert' },
+              { name: 'Docs', level: 'Intermediate' }
+            ],
+            alloc: '75%'
+          }
+        ],
+        projects: [
+          { code: 'NS-08', name: 'Low-Latency Control Plane', reqSkills: 'Go, Linux, Distributed Consensus', match: 'Devika Sen (15% open)' }
+        ],
+        openings: [
+          { role: 'Kubernetes Specialist', need: '1 needed' },
+          { role: 'Technical Writer', need: '1 needed' }
+        ],
+        notes: [
+          'Cluster migration squad reached target staffing ahead of schedule.'
+        ],
+        requests: [
+          { id: 'REQ-201', title: 'Observability Engineer Allocation', status: 'Open' }
+        ]
+      }
+    };
+
+    const roleMeta = {
+      org_admin: { label: 'Company Admin', badge: 'Admin', user: 'Meera Deshmukh', initials: 'MD' },
+      dept_manager: { label: 'Department Manager', badge: 'Manager', user: 'Arjun Nair', initials: 'AN' },
+      employee: { label: 'Employee', badge: 'Staff', user: 'Kavya Rao', initials: 'KR' }
+    };
+
+    const navItems = [
+      { id: 'overview', label: 'Executive Overview' },
+      { id: 'departments', label: 'Departments' },
+      { id: 'employee_mgmt', label: 'Employee Management' },
+      { id: 'employees', label: 'Skill Matrix' },
+      { id: 'projects', label: 'Project Matching' },
+      { id: 'my_requests', label: 'Requests', badgeKey: 'requests' },
+      { id: 'login', label: 'Sign In' },
+      { id: 'register', label: 'Register Company' }
+    ];
+
+    let currentTenant = 'acme';
+    let currentRole = 'org_admin';
+    let currentScreen = 'overview';
+    let editingEmployeeIndex = null;
+    let parsedCsvRows = [];
+
+    function escapeHtml(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[character]);
+    }
+
+    function showNotice(message) {
+      const bar = document.getElementById('statusNoticeBar');
+      const text = document.getElementById('statusNoticeText');
+      if (bar && text) {
+        text.textContent = message;
+        bar.classList.remove('hidden');
+      }
+    }
+
+    function hideNotice() {
+      const bar = document.getElementById('statusNoticeBar');
+      if (bar) bar.classList.add('hidden');
+    }
+
+    function toggleMobileNav() {
+      const bodyEl = document.getElementById('sidebarBody');
+      if (bodyEl) bodyEl.classList.toggle('hidden');
+    }
+
+    function togglePasswordVisibility() {
+      const input = document.getElementById('loginPassword');
+      if (!input) return;
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    function fillDemoLogin(email) {
+      const input = document.getElementById('loginEmail');
+      if (input) input.value = email;
+    }
+
+    function switchTenant(tenantKey) {
+      if (!tenantsData[tenantKey]) return;
+      currentTenant = tenantKey;
+      closeEditEmployee();
+      closeDeptHistory();
+      renderAll();
+    }
+
+    function splitCsvLine(line) {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i += 1) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i += 1;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          result.push(current.trim());
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    function getEmployeeEmail(emp, tenantKey) {
+      if (emp.email) return emp.email;
+      const slug = (emp.name || 'staff').toLowerCase().replace(/[^a-z0-9]+/g, '.');
+      const domain = tenantKey === 'northstar' ? 'northstarcloud.io' : 'acmetech.io';
+      return `${slug}@${domain}`;
+    }
+
+    function switchRoleView(roleKey) {
+      if (!roleMeta[roleKey]) return;
+      currentRole = roleKey;
+      renderAll();
+    }
+
+    function switchScreen(screenId) {
+      const validScreens = ['overview', 'departments', 'employee_mgmt', 'employees', 'projects', 'login', 'register', 'my_requests'];
+      currentScreen = validScreens.includes(screenId) ? screenId : 'overview';
+
+      validScreens.forEach(id => {
+        const el = document.getElementById('screen-' + id);
+        if (el) {
+          if (id === currentScreen) el.classList.remove('hidden');
+          else el.classList.add('hidden');
+        }
+      });
+
+      const titles = {
+        overview: 'Executive Overview',
+        departments: 'Departments',
+        employee_mgmt: 'Employee Management',
+        employees: 'Employees & Skill Matrix',
+        projects: 'Project Matching',
+        login: 'Sign In',
+        register: 'Register Company',
+        my_requests: 'Requests'
+      };
+      const pageTitle = document.getElementById('pageTitle');
+      const breadcrumbSection = document.getElementById('breadcrumbSection');
+      if (pageTitle) pageTitle.textContent = titles[currentScreen] || 'Executive Overview';
+      if (breadcrumbSection) breadcrumbSection.textContent = titles[currentScreen] || 'Executive Overview';
+
+      renderSidebarNav();
+      if (currentScreen === 'departments') renderDepartments();
+      if (currentScreen === 'employee_mgmt') renderEmployeeMgmt();
+      if (currentScreen === 'employees') renderEmployees();
+      if (currentScreen === 'projects') renderProjects();
+      if (currentScreen === 'my_requests') renderRequests();
+    }
+
+    function handleLoginSubmit(event) {
+      event.preventDefault();
+      const emailInput = document.getElementById('loginEmail');
+      const email = (emailInput ? emailInput.value.trim() : '').toLowerCase();
+      if (!email) return;
+
+      // Check if email matches an active employee in any registered organization
+      for (const [tenantKey, tenant] of Object.entries(tenantsData)) {
+        const matchedEmp = (tenant.employees || []).find(
+          e => getEmployeeEmail(e, tenantKey).toLowerCase() === email
+        );
+        if (matchedEmp) {
+          if ((matchedEmp.status || 'Active') === 'Inactive') {
+            showNotice(`Account for ${matchedEmp.name} (${email}) is currently inactive.`);
+            return;
+          }
+          currentTenant = tenantKey;
+          const tenantSelector = document.getElementById('tenantSelector');
+          if (tenantSelector) tenantSelector.value = tenantKey;
+
+          currentRole = 'employee';
+          const roleSelector = document.getElementById('roleSelector');
+          if (roleSelector) roleSelector.value = 'employee';
+
+          roleMeta.employee.user = matchedEmp.name;
+          roleMeta.employee.initials = matchedEmp.name
+            .split(/\s+/)
+            .map(p => p[0] || '')
+            .join('')
+            .slice(0, 2)
+            .toUpperCase() || 'EM';
+
+          showNotice(`Signed in as ${matchedEmp.name} (${email}) • Employee View.`);
+          switchScreen('overview');
+          renderAll();
+          return;
+        }
+      }
+
+      // Fallback for Company Admin / Manager sign-in
+      currentRole = 'org_admin';
+      const roleSelector = document.getElementById('roleSelector');
+      if (roleSelector) roleSelector.value = 'org_admin';
+      showNotice('Signed in as ' + email + ' • Company Admin.');
+      switchScreen('overview');
+      renderAll();
+    }
+
+    function handleCompanyRegister(event) {
+      event.preventDefault();
+      const nameVal = (document.getElementById('regCompanyName')?.value || '').trim();
+      const industryVal = (document.getElementById('regIndustry')?.value || 'General').trim();
+      const headcountVal = parseInt(document.getElementById('regHeadcount')?.value || '50', 10) || 50;
+      const adminName = (document.getElementById('regAdminName')?.value || 'Workspace Admin').trim();
+      const adminEmail = (document.getElementById('regAdminEmail')?.value || '').trim();
+
+      if (!nameVal) return;
+      const slug = nameVal.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + Date.now().toString().slice(-3);
+
+      tenantsData[slug] = {
+        name: nameVal,
+        meta: industryVal + ' • ' + headcountVal + ' Employees',
+        kpis: [
+          { label: 'Tracked Staff', val: String(headcountVal), trend: 'New', sub: 'Initial workspace roster' },
+          { label: 'Avg Utilization', val: '75%', trend: '75%', sub: 'Baseline target' },
+          { label: 'Open Staffing', val: '0', trend: '0', sub: 'No open requisitions' },
+          { label: 'Skill Coverage', val: '80%', trend: '80%', sub: 'Initial benchmark' }
+        ],
+        departments: [
+          {
+            name: 'Core Operations',
+            lead: adminName,
+            headcount: headcountVal,
+            util: '75%',
+            status: 'Active',
+            history: [{ status: 'Active', by: adminName, at: 'Workspace created' }]
+          }
+        ],
+        employees: [
+          {
+            name: adminName,
+            email: adminEmail || 'admin@workspace.io',
+            role: 'Operations Lead',
+            dept: 'Core Operations',
+            skills: [
+              { name: 'Planning', level: 'Advanced' },
+              { name: 'Operations', level: 'Expert' }
+            ],
+            alloc: '75%'
+          }
+        ],
+        projects: [],
+        openings: [],
+        notes: [nameVal + ' workspace created by ' + adminName + '.'],
+        requests: []
+      };
+
+      const selector = document.getElementById('tenantSelector');
+      if (selector) {
+        const opt = document.createElement('option');
+        opt.value = slug;
+        opt.textContent = nameVal;
+        selector.appendChild(opt);
+        selector.value = slug;
+      }
+
+      currentTenant = slug;
+      roleMeta.org_admin.user = adminName;
+      roleMeta.org_admin.initials = adminName.split(/\s+/).map(p => p[0] || '').join('').slice(0, 2).toUpperCase() || 'AD';
+
+      showNotice('Company "' + nameVal + '" registered and selected.');
+      switchScreen('overview');
+      renderAll();
+    }
+
+    function renderSidebarNav() {
+      const nav = document.getElementById('sidebarNavContainer');
+      const tenant = tenantsData[currentTenant] || tenantsData.acme;
+      const reqCount = Array.isArray(tenant.requests) ? tenant.requests.length : 0;
+      const badgeEl = document.getElementById('headerMyRequestsBadge');
+      if (badgeEl) badgeEl.textContent = String(reqCount);
+
+      if (!nav) return;
+      nav.innerHTML = navItems.map(item => {
+        const active = currentScreen === item.id;
+        const cls = active
+          ? 'bg-white text-zinc-900 font-semibold border border-stone-200/90'
+          : 'text-stone-600 hover:bg-stone-200/45 hover:text-zinc-900 font-medium border border-transparent';
+        const pill = item.badgeKey === 'requests' && reqCount > 0
+          ? `<span class="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-stone-200/80 text-zinc-800 tabular-nums">${reqCount}</span>`
+          : '';
+        return `<button type="button" onclick="switchScreen('${item.id}')" class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-xs transition ${cls}"><span>${item.label}</span>${pill}</button>`;
+      }).join('');
+    }
+
+    function renderOverview() {
+      const tenant = tenantsData[currentTenant] || tenantsData.acme;
+      const kpiGrid = document.getElementById('overviewKpiGrid');
+      const deptBox = document.getElementById('overviewDeptBars');
+      const openBox = document.getElementById('overviewPendingQueue');
+      const notesBox = document.getElementById('overviewUrgentCerts');
+
+      if (kpiGrid) {
+        kpiGrid.innerHTML = tenant.kpis.map(k => `
+          <div class="bg-white p-4 rounded-lg border border-stone-200/90 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-medium text-stone-500">${k.label}</span>
+              <span class="text-[11px] font-medium text-stone-500 tabular-nums">${k.trend}</span>
+            </div>
+            <div class="text-2xl font-semibold text-zinc-900 tracking-tight tabular-nums">${k.val}</div>
+            <div class="text-[11px] text-stone-400">${k.sub}</div>
+          </div>
+        `).join('');
+      }
+
+      if (deptBox) {
+        deptBox.innerHTML = `
+          <div class="text-xs font-semibold text-zinc-900">Department Capacity</div>
+          <div class="divide-y divide-stone-100 text-xs">
+            ${tenant.departments.map(d => `
+              <div class="py-2 flex items-center justify-between">
+                <span class="text-stone-700">${escapeHtml(d.name)}</span>
+                <span class="font-medium text-zinc-900 tabular-nums">${d.util}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      if (openBox) {
+        const rows = tenant.openings.length
+          ? tenant.openings.map(o => `
+              <div class="py-2 flex items-center justify-between">
+                <span class="text-stone-700">${o.role}</span>
+                <span class="text-stone-500 tabular-nums">${o.need}</span>
+              </div>
+            `).join('')
+          : `<div class="py-2 text-stone-500">No open staffing requests.</div>`;
+        openBox.innerHTML = `
+          <div class="text-xs font-semibold text-zinc-900">Open Staffing Requests</div>
+          <div class="divide-y divide-stone-100 text-xs">${rows}</div>
+        `;
+      }
+
+      if (notesBox) {
+        notesBox.innerHTML = `
+          <div class="text-xs font-semibold text-zinc-900">Workspace Notes</div>
+          <ul class="space-y-1.5 text-xs text-stone-600 list-disc pl-4">
+            ${tenant.notes.map(n => `<li>${n}</li>`).join('')}
+          </ul>
+        `;
+      }
+    }
+
+    function renderRequests() {
+      const tenant = tenantsData[currentTenant] || tenantsData.acme;
+      const listEl = document.getElementById('requestsListContainer');
+      const countEl = document.getElementById('requestsCountLabel');
+      const items = Array.isArray(tenant.requests) ? tenant.requests : [];
+      if (countEl) countEl.textContent = items.length + ' active';
+      if (!listEl) return;
+
+      if (!items.length) {
+        listEl.innerHTML = `<div class="py-4 text-xs text-stone-500">No requests for this organization.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map((r, idx) => `
+        <div class="py-3 flex items-center justify-between gap-3 text-xs">
+          <div>
+            <div class="font-medium text-zinc-900">${r.title}</div>
+            <div class="text-[11px] text-stone-400 mt-0.5">${r.id}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-stone-100 border border-stone-200 text-zinc-700 font-medium">${r.status}</span>
+            <button type="button" onclick="removeRequest(${idx})" class="px-2 py-1 rounded border border-stone-200 bg-white hover:bg-stone-50 text-[11px] font-medium text-stone-600 hover:text-zinc-900 transition">Cancel</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function handleAddRequest(event) {
+      event.preventDefault();
+      const input = document.getElementById('newRequestTitle');
+      const title = (input?.value || '').trim();
+      if (!title) return;
+
+      const tenant = tenantsData[currentTenant] || tenantsData.acme;
+      if (!Array.isArray(tenant.requests)) tenant.requests = [];
+
+      const nextNum = 100 + tenant.requests.length + Math.floor(Math.random() * 80);
+      tenant.requests.unshift({
+        id: 'REQ-' + nextNum,
+        title,
+        status: 'Open'
+      });
+
+      if (input) input.value = '';
+      showNotice('Added request "' + title + '".');
+      renderRequests();
+      renderSidebarNav();
+    }
+
+    function removeRequest(index) {
+      const tenant = tenantsData[currentTenant] || tenantsData.acme;
+      if (!Array.isArray(tenant.requests) || !tenant.requests[index]) return;
+      const [removed] = tenant.requests.splice(index, 1);
+      showNotice('Cancelled request ' + removed.id + '.');
+      renderRequests();
+      renderSidebarNav();
+    }
+
+    function toggleDepartmentStatus(index) {
+      const tenant = tenantsData[currentTenant] || tenantsData.acme;
+      const dept = tenant.departments[index];
+      if (!dept) return;
+      const actor = (roleMeta[currentRole] && roleMeta[currentRole].user) || 'Company Admin';
+      const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      if (!Array.isArray(dept.history)) {
+        dept.history = [{ status: dept.status || 'Active', by: 'System', at: 'Recorded baseline' }];
+      }
+
+      dept.status = dept.status === 'Active' ? 'Inactive' : 'Active';
+      dept.history.unshift({
+        status: dept.status,
+        by: actor,
+        at: 'Today, ' + timestamp
+      });
+
+      showNotice(dept.name + ' marked as ' + dept.status + '.');
+      renderDepartments();
+      renderOverview();
+      if (selectedHistoryDeptIndex === index) {
+        openDeptHistory(index);
+      }
+    }
+
+    let selectedHistoryDeptIndex = null;
+
+    function openDeptHistory(index) {
+      const tenant = tenantsData[currentTenant] || tenantsData.acme;
+      const dept = tenant.departments[index];
+      const panel = document.getElementById('deptStatusHistoryPanel');
+      const titleEl = document.getElementById('deptHistoryTitle');
+      const listEl = document.getElementById('deptHistoryList');
+      if (!dept || !panel || !titleEl || !listEl) return;
+
+      selectedHistoryDeptIndex = index;
+      titleEl.textContent = dept.name;
+
+      const entries = Array.isArray(dept.history) && dept.history.length
+        ? dept.history
+        : [{ status: dept.status || 'Active', by: 'System', at: 'Current status' }];
+
+      listEl.innerHTML = entries.map(entry => `
+        <div class="py-2 flex items-center justify-between gap-3">
+          <div>
+            <span class="font-medium text-zinc-900">Changed to ${escapeHtml(entry.status)}</span>
+            <span class="text-stone-500"> • by ${escapeHtml(entry.by)}</span>
+          </div>
+          <span class="text-[11px] text-stone-400 tabular-nums">${escapeHtml(entry.at)}</span>
+        </div>
+      `).join('');
+
+      panel.classList.remove('hidden');
+    }
+
+    function closeDeptHistory() {
+      selectedHistoryDeptIndex = null;
+      const panel = document.getElementById('deptStatusHistoryPanel');
+      if (panel) panel.classList.add('hidden');
+    }
+
+    function handleAddDepartment(event) {
+      event.preventDefault();
+      const nameInput = document.getElementById('newDeptName');
+      const leadInput = document.getElementById('newDeptLead');
+      const statusInput = document.getElementById('newDeptStatus');
+      const name = (nameInput?.value || '').trim();
+      const lead = (leadInput?.value || '').trim();
+      const status = statusInput?.value === 'Inactive' ? 'Inactive' : 'Active';
+      if (!name || !lead) return;
+
+      const actor = (roleMeta[currentRole] && roleMeta[currentRole].user) || 'Company Admin';
+      const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const tenant = tenantsData[currentTenant] || tenantsData.acme;
+      tenant.departments.push({
+        name,
+        lead,
+        headcount: 10,
+        util: '70%',
+        status,
+        history: [{ status, by: actor, at: 'Today, ' + timestamp }]
+      });
+
+      if (nameInput) nameInput.value = '';
+      if (leadInput) leadInput.value = '';
+      showNotice('Added department "' + name + '" (' + status + ').');
+      renderDepartments();
+      renderOverview();
+    }
+
+    function renderDepartments() {
+      const tenant = tenantsData[currentTenant] || tenantsData.acme;
+      const tbody = document.getElementById('departmentsTableBody');
+      const countEl = document.getElementById('deptCountLabel');
+      const depts = Array.isArray(tenant.departments) ? tenant.departments : [];
+      if (countEl) countEl.textContent = depts.length + ' departments';
+      if (!tbody) return;
+
+      tbody.innerHTML = depts.map((d, idx) => {
+        const isActive = d.status === 'Active';
+        const badgeCls = isActive
+          ? 'bg-stone-100 text-zinc-800 border-stone-200'
+          : 'bg-stone-50 text-stone-400 border-stone-200/70';
+        const nextLabel = isActive ? 'Set Inactive' : 'Set Active';
+        return `
+          <tr>
+            <td class="py-2.5 px-3.5 font-medium text-zinc-900">
+              ${escapeHtml(d.name)}
+            </td>
+            <td class="py-2.5 px-3.5 text-stone-600">${escapeHtml(d.lead || 'Unassigned')}</td>
+            <td class="py-2.5 px-3.5 text-stone-700 tabular-nums">${d.headcount ?? '—'}</td>
+            <td class="py-2.5 px-3.5 text-stone-700 tabular-nums">${d.util}</td>
+            <td class="py-2.5 px-3.5"><span class="px-2 py-0.5 rounded border text-[11px] font-medium ${badgeCls}">${d.status || 'Active'}</span></td>
+            <td class="py-2.5 px-3.5 text-right">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" onclick="openDeptHistory(${idx})" class="px-2 py-1 rounded border border-stone-200 bg-stone-50 hover:bg-stone-100 text-[11px] font-medium text-stone-700 transition">History</button>
+                <button type="button" onclick="toggleDepartmentStatus(${idx})" class="px-2 py-1 rounded border border-stone-200 bg-white hover:bg-stone-50 text-[11px] font-medium text-zinc-700 transition">${nextLabel}</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderEmployees() {
+      const tenant = tenantsData[currentTenant] || tenantsData.acme;
+      const tbody = document.getElementById('employeesTableBody');
+      const summaryBar = document.getElementById('skillMatrixSummaryBar');
+      const targetSelect = document.getElementById('skillTargetEmployee');
+      const query = (document.getElementById('employeeFilterInput')?.value || '').trim().toLowerCase();
+      const levelFilter = document.getElementById('skillLevelFilter')?.value || 'all';
+      const list = Array.isArray(tenant.employees) ? tenant.employees : [];
+
+      if (targetSelect) {
+        const prev = targetSelect.value;
+        targetSelect.innerHTML = list.map((emp, idx) =>
+          `<option value="${idx}">${escapeHtml(emp.name)} (${escapeHtml(emp.dept)})</option>`
+        ).join('');
+        if (prev && list[Number(prev)]) targetSelect.value = prev;
+      }
+
+      const normalizedSkills = (emp) => (emp.skills || []).map(s =>
+        typeof s === 'string' ? { name: s, level: 'Advanced' } : s
+      );
+
+      let expertCount = 0;
+      let advancedCount = 0;
+      let intermediateCount = 0;
+      list.forEach(emp => {
+        normalizedSkills(emp).forEach(sk => {
+          if (sk.level === 'Expert') expertCount += 1;
+          else if (sk.level === 'Intermediate') intermediateCount += 1;
+          else advancedCount += 1;
+        });
+      });
+
+      if (summaryBar) {
+        summaryBar.innerHTML = `
+          <div class="p-3 rounded-md bg-stone-50 border border-stone-200/80 flex items-center justify-between">
+            <span class="text-stone-600">Expert Ratings</span>
+            <span class="font-semibold text-zinc-900 tabular-nums">${expertCount}</span>
+          </div>
+          <div class="p-3 rounded-md bg-stone-50 border border-stone-200/80 flex items-center justify-between">
+            <span class="text-stone-600">Advanced Ratings</span>
+            <span class="font-semibold text-zinc-900 tabular-nums">${advancedCount}</span>
+          </div>
+          <div class="p-3 rounded-md bg-stone-50 border border-stone-200/80 flex items-center justify-between">
+            <span class="text-stone-600">Intermediate Ratings</span>
+            <span class="font-semibold text-zinc-900 tabular-nums">${intermediateCount}</span>
+          </div>
+        `;
+      }
+
+      if (!tbody) return;
+
+      const filtered = list
+        .map((emp, idx) => ({ emp, idx, skills: normalizedSkills(emp) }))
+        .filter(({ emp, skills }) => {
+          const matchesLevel = levelFilter === 'all' || skills.some(sk => sk.level === levelFilter);
+          if (!matchesLevel) return false;
+          if (!query) return true;
+          const skillNames = skills.map(sk => `${sk.name} ${sk.level}`);
+          const hay = [emp.name, emp.role, emp.dept, ...skillNames].join(' ').toLowerCase();
+          return hay.includes(query);
+        });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-4 px-3.5 text-stone-500">No matching employees or skill levels.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(({ emp, idx, skills }) => {
+        const visibleSkills = levelFilter === 'all'
+          ? skills
+          : skills.filter(sk => sk.level === levelFilter);
+
+        const skillChips = visibleSkills.map(sk => {
+          const levelTone = sk.level === 'Expert'
+            ? 'bg-zinc-900 text-stone-50 border-zinc-900'
+            : sk.level === 'Intermediate'
+              ? 'bg-stone-50 text-stone-600 border-stone-200'
+              : 'bg-stone-100 text-zinc-800 border-stone-200';
+          return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[11px] ${levelTone}"><span>${sk.name}</span><span class="opacity-75">• ${sk.level}</span></span>`;
+        }).join('');
+
+        return `
+          <tr>
+            <td class="py-2.5 px-3.5">
+              <div class="font-medium text-zinc-900">${emp.name}</div>
+              <div class="text-[11px] text-stone-500">${emp.role}</div>
+            </td>
+            <td class="py-2.5 px-3.5 text-stone-600">${escapeHtml(emp.dept)}</td>
+            <td class="py-2.5 px-3.5">
+              <div class="flex flex-wrap gap-1.5">${skillChips}</div>
+            </td>
+            <td class="py-2.5 px-3.5 text-zinc-900 font-medium tabular-nums">${emp.alloc}</td>
+            <td class="py-2.5 px-3.5 text-right">
+              <button type="button" onclick="prefillSkillForm(${idx})" class="px-2.5 py-1 rounded border border-stone-200 bg-stone-50 hover:bg-stone-100 text-[11px] font-medium text-zinc-700 transition">Edit Skill</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function prefillSkillForm(empIndex) {
+      const targetSelect = document.getElementById('skillTargetEmployee');
+      const skillInput = document.getElementById('newSkillName');
+      if (targetSelect) targetSelect.value = String(empIndex);
+      if (skillInput) skillInput.focus();
+    }
+
+    function handleAddEmployeeSkill(event) {
+      event.preventDefault();
+      const tenant = tenantsData[currentTenant] || tenantsData.acme;
+      const targetSelect = document.getElementById('skillTargetEmployee');
+      const skillInput = document.getElementById('newSkillName');
+      const levelSelect = document.getElementById('newSkillLevel');
+
+      const empIndex = parseInt(targetSelect?.value || '0', 10);
+      const skillName = (skillInput?.value || '').trim();
+      const level = levelSelect?.value || 'Advanced';
+      const emp = tenant.employees && tenant.employees[empIndex];
+      if (!emp || !skillName) return;
+
+      const skills = (emp.skills || []).map(s =>
+        typeof s === 'string' ? { name: s, level: 'Advanced' } : { ...s }
+      );
+
+      const existingIdx = skills.findIndex(s => s.name.toLowerCase() === skillName.toLowerCase());
+      if (existingIdx >= 0) {
+        skills[existingIdx].level = level;
+      } else {
+        skills.push({ name: skillName, level });
+      }
+
+      emp.skills = skills;
+      if (skillInput) skillInput.value = '';
+      showNotice(`Saved ${skillName} (${level}) for ${emp.name}.`);
+      renderEmployees();
+    }
+
+    function renderEmployeeMgmt() {
+      const tenant = tenantsData[currentTenant] || tenantsData.acme;
+      const list = Array.isArray(tenant.employees) ? tenant.employees : [];
+      const depts = Array.isArray(tenant.departments) ? tenant.departments : [];
+
+      const deptFilterEl = document.getElementById('mgmtDeptFilter');
+      const newDeptEl = document.getElementById('newEmpDept');
+      const editDeptEl = document.getElementById('editEmpDept');
+      const searchVal = (document.getElementById('mgmtSearchInput')?.value || '').trim().toLowerCase();
+
+      if (deptFilterEl) {
+        const prev = deptFilterEl.value || 'all';
+        deptFilterEl.innerHTML = `<option value="all">All Departments</option>` +
+          depts.map(d => `<option value="${escapeHtml(d.name)}">${escapeHtml(d.name)}</option>`).join('');
+        deptFilterEl.value = prev;
+      }
+
+      const deptOptionsHtml = depts.length
+        ? depts.map(d => `<option value="${escapeHtml(d.name)}">${escapeHtml(d.name)}</option>`).join('')
+        : `<option value="General">General</option>`;
+
+      if (newDeptEl) newDeptEl.innerHTML = deptOptionsHtml;
+      if (editDeptEl) editDeptEl.innerHTML = deptOptionsHtml;
+
+      const selectedDept = deptFilterEl?.value || 'all';
+
+      const tbody = document.getElementById('employeeMgmtTableBody');
+      if (!tbody) return;
+
+      const filtered = list
+        .map((emp, idx) => ({ emp, idx, email: getEmployeeEmail(emp, currentTenant) }))
+        .filter(({ emp, email }) => {
+          if (selectedDept !== 'all' && emp.dept !== selectedDept) return false;
+          if (!searchVal) return true;
+          return `${emp.name} ${email} ${emp.role} ${emp.dept}`.toLowerCase().includes(searchVal);
+        });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-4 px-3.5 text-stone-500">No employees match the current filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(({ emp, idx, email }) => {
+        const status = emp.status || 'Active';
+        const isActive = status === 'Active';
+        const statusCls = isActive
+          ? 'bg-stone-100 text-zinc-800 border-stone-200'
+          : 'bg-stone-50 text-stone-400 border-stone-200/70';
+        const toggleLabel = isActive ? 'Set Inactive' : 'Set Active';
+
+        return `
+          <tr>
+            <td class="py-2.5 px-3.5">
+              <div class="font-medium text-zinc-900">${emp.name}</div>
+              <div class="text-[11px] text-stone-500">${emp.role}</div>
+            </td>
+            <td class="py-2.5 px-3.5 text-stone-600">${email}</td>
+            <td class="py-2.5 px-3.5 text-stone-700">${escapeHtml(emp.dept)}</td>
+            <td class="py-2.5 px-3.5 font-medium text-zinc-900 tabular-nums">${emp.alloc}</td>
+            <td class="py-2.5 px-3.5">
+              <span class="px-2 py-0.5 rounded border text-[11px] font-medium ${statusCls}">${status}</span>
+            </td>
+            <td class="py-2.5 px-3.5 text-right">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" onclick="openEditEmployee(${idx})" class="px-2 py-1 rounded border border-stone-200 bg-stone-50 hover:bg-stone-100 text-[11px] font-medium text-zinc-700 transition">Edit</button>
+                <button type="button" onclick="toggleEmployeeActiveStatus(${idx})" class="px-2 py-1 rounded border border-stone-200 bg-white hover:bg-stone-50 text-[11px] font-medium text-zinc-700 transition">${toggleLabel}</button>
+                <button type="button" onclick="removeEmployee(${idx})" class="px-2 py-1 rounded border border-stone-200 bg-white hover:bg-stone-50 text-[11px] font-medium text-stone-500 hover:text-zinc-900 transition">Remove</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function toggleEmployeeActiveStatus(idx) {
+      const tenant = tenantsData[currentTenant] || tenantsData.acme;
+      const emp = tenant.employees?.[idx];
+      if (!emp) return;
+      emp.status = (emp.status || 'Active') === 'Active' ? 'Inactive' : 'Active';
+      showNotice(`${emp.name} marked as ${emp.status}.`);
+      renderEmployeeMgmt();
+    }
+
+    function openEditEmployee(idx) {
+      const tenant = tenantsData[currentTenant] || tenantsData.acme;
+      const emp = tenant.employees?.[idx];
+      const panel = document.getElementById('editEmployeePanel');
+      if (!emp || !panel) return;
+
+      editingEmployeeIndex = idx;
+      document.getElementById('editEmpHeaderName').textContent = emp.name;
+      document.getElementById('editEmpEmail').value = getEmployeeEmail(emp, currentTenant);
+      document.getElementById('editEmpRole').value = emp.role || '';
+      document.getElementById('editEmpDept').value = emp.dept || '';
+      document.getElementById('editEmpAlloc').value = parseInt(String(emp.alloc).replace('%', ''), 10) || 75;
+      panel.classList.remove('hidden');
+    }
+
+    function closeEditEmployee() {
+      editingEmployeeIndex = null;
+      const panel = document.getElementById('editEmployeePanel');
+      if (panel) panel.classList.add('hidden');
+    }
+
+    function handleSaveEmployeeEdit(event) {
+      event.preventDefault();
+      const tenant = tenantsData[currentTenant] || tenantsData.acme;
+      const emp = editingEmployeeIndex !== null ? tenant.employees?.[editingEmployeeIndex] : null;
+      if (!emp) return;
+
+      emp.email = document.getElementById('editEmpEmail').value.trim();
+      emp.role = document.getElementById('editEmpRole').value.trim();
+      emp.dept = document.getElementById('editEmpDept').value;
+      const allocVal = Math.min(100, Math.max(0, parseInt(document.getElementById('editEmpAlloc').value || '0', 10)));
+      emp.alloc = allocVal + '%';
+
+      showNotice(`Updated ${emp.name}'s profile and assignment.`);
+      closeEditEmployee();
+      renderEmployeeMgmt();
+      renderEmployees();
+    }
+
+    function removeEmployee(idx) {
+      const tenant = tenantsData[currentTenant] || tenantsData.acme;
+      if (!tenant.employees?.[idx]) return;
+      const [removed] = tenant.employees.splice(idx, 1);
+      if (editingEmployeeIndex === idx) closeEditEmployee();
+      showNotice(`Removed ${removed.name} from roster.`);
+      renderEmployeeMgmt();
+      renderEmployees();
+    }
+
+    function handleAddEmployee(event) {
+      event.preventDefault();
+      const tenant = tenantsData[currentTenant] || tenantsData.acme;
+      const name = document.getElementById('newEmpName').value.trim();
+      const email = document.getElementById('newEmpEmail').value.trim();
+      const role = document.getElementById('newEmpRole').value.trim();
+      const dept = document.getElementById('newEmpDept').value;
+      const allocNum = Math.min(100, Math.max(0, parseInt(document.getElementById('newEmpAlloc').value || '75', 10)));
+      if (!name || !email || !role) return;
+
+      tenant.employees.push({
+        name,
+        email,
+        role,
+        dept,
+        skills: [{ name: 'Core Onboarding', level: 'Intermediate' }],
+        alloc: allocNum + '%',
+        status: 'Active'
+      });
+
+      document.getElementById('newEmpName').value = '';
+      document.getElementById('newEmpEmail').value = '';
+      document.getElementById('newEmpRole').value = '';
+      showNotice(`Added ${name} (${email}) to ${dept}. They can now sign in with this email.`);
+      renderEmployeeMgmt();
+      renderEmployees();
+    }
+
+    function downloadCsvTemplate() {
+      const tenant = tenantsData[currentTenant] || tenantsData.acme;
+      const defaultDept = (tenant.departments && tenant.departments[0]?.name) || 'Platform Engineering';
+      const domain = currentTenant === 'northstar' ? 'northstarcloud.io' : 'acmetech.io';
+      const csvContent = [
+        'name,email,role,department,allocation',
+        `Riya Sharma,riya@${domain},QA Automation Engineer,${defaultDept},80`,
+        `Kabir Malhotra,kabir@${domain},Systems Analyst,${defaultDept},75`
+      ].join('\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${currentTenant}_employees.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showNotice('Downloaded sample CSV template.');
+    }
+
+    function handleDirectCsvUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const raw = String(e.target?.result || '').trim();
+        event.target.value = '';
+        if (!raw) {
+          showNotice('Selected CSV file is empty.');
+          return;
+        }
+
+        const tenant = tenantsData[currentTenant] || tenantsData.acme;
+        const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (!lines.length) return;
+
+        const firstCols = splitCsvLine(lines[0]).map(c => c.toLowerCase().replace(/[^a-z]/g, ''));
+        const hasHeader = firstCols.includes('email') || firstCols.includes('name') || firstCols.includes('workemail');
+        const dataLines = hasHeader ? lines.slice(1) : lines;
+
+        const colIndex = {
+          name: hasHeader ? Math.max(0, firstCols.findIndex(c => c.includes('name'))) : 0,
+          email: hasHeader ? Math.max(1, firstCols.findIndex(c => c.includes('email'))) : 1,
+          role: hasHeader ? Math.max(2, firstCols.findIndex(c => c.includes('role') || c.includes('title'))) : 2,
+          dept: hasHeader ? Math.max(3, firstCols.findIndex(c => c.includes('dept') || c.includes('department'))) : 3,
+          alloc: hasHeader ? firstCols.findIndex(c => c.includes('alloc')) : 4
+        };
+
+        const existingEmails = new Set(
+          (tenant.employees || []).map(emp => getEmployeeEmail(emp, currentTenant).toLowerCase())
+        );
+        const defaultDept = (tenant.departments && tenant.departments[0]?.name) || 'Platform Engineering';
+        const actor = (roleMeta[currentRole] && roleMeta[currentRole].user) || 'Company Admin';
+        const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        let addedCount = 0;
+        let skippedCount = 0;
+
+        dataLines.forEach(line => {
+          const cols = splitCsvLine(line);
+          const name = (cols[colIndex.name] || '').trim();
+          const email = (cols[colIndex.email] || '').trim();
+          const role = (cols[colIndex.role] || 'Specialist').trim();
+          const dept = (cols[colIndex.dept] || defaultDept).trim() || defaultDept;
+          const allocRaw = colIndex.alloc >= 0 && cols[colIndex.alloc] !== undefined
+            ? String(cols[colIndex.alloc]).replace('%', '').trim()
+            : '75';
+          const allocNum = Math.min(100, Math.max(0, parseInt(allocRaw || '75', 10) || 75));
+
+          const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+          if (!name || !emailValid || existingEmails.has(email.toLowerCase())) {
+            skippedCount += 1;
+            return;
+          }
+
+          const matchedDept = (tenant.departments || []).find(d => d.name.toLowerCase() === dept.toLowerCase());
+          const finalDept = matchedDept ? matchedDept.name : dept;
+          if (!matchedDept) {
+            tenant.departments.push({
+              name: finalDept,
+              lead: name,
+              headcount: 1,
+              util: allocNum + '%',
+              status: 'Active',
+              history: [{ status: 'Active', by: actor, at: 'CSV Upload • ' + timestamp }]
+            });
+          }
+
+          existingEmails.add(email.toLowerCase());
+          tenant.employees.push({
+            name,
+            email,
+            role,
+            dept: finalDept,
+            skills: [{ name: 'Core Onboarding', level: 'Intermediate' }],
+            alloc: allocNum + '%',
+            status: 'Active'
+          });
+          addedCount += 1;
+        });
+
+        renderDepartments();
+        renderEmployeeMgmt();
+        renderEmployees();
+        renderOverview();
+
+        if (addedCount > 0) {
+          const skipNote = skippedCount > 0 ? ` (${skippedCount} skipped)` : '';
+          showNotice(`Onboarded ${addedCount} employee${addedCount === 1 ? '' : 's'} from ${file.name}${skipNote}.`);
+        } else {
+          showNotice(`No new valid rows imported from ${file.name}.`);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderProjects() {
+      const tenant = tenantsData[currentTenant] || tenantsData.acme;
+      const container = document.getElementById('projectsListContainer');
+      const items = Array.isArray(tenant.projects) ? tenant.projects : [];
+      if (!container) return;
+
+      if (!items.length) {
+        container.innerHTML = `<div class="py-4 text-xs text-stone-500">No active project matching records.</div>`;
+        return;
+      }
+
+      container.innerHTML = items.map(p => `
+        <div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <div>
+            <div class="font-medium text-zinc-900">${p.code} • ${p.name}</div>
+            <div class="text-[11px] text-stone-500 mt-0.5">Required skills: ${p.reqSkills}</div>
+          </div>
+          <div class="text-stone-700 sm:text-right">${p.match}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      const tenant = tenantsData[currentTenant] || tenantsData.acme;
+      const role = roleMeta[currentRole] || roleMeta.org_admin;
+
+      const metaEl = document.getElementById('tenantIndustryMeta');
+      const bcTenant = document.getElementById('breadcrumbTenant');
+      const avatarEl = document.getElementById('sidebarUserAvatar');
+      const nameEl = document.getElementById('sidebarUserName');
+      const roleEl = document.getElementById('sidebarUserRole');
+      const scopeEl = document.getElementById('sidebarScopeBadge');
+
+      if (metaEl) metaEl.textContent = tenant.meta;
+      if (bcTenant) bcTenant.textContent = tenant.name;
+      if (avatarEl) avatarEl.textContent = role.initials;
+      if (nameEl) nameEl.textContent = role.user;
+      if (roleEl) roleEl.textContent = role.label;
+      if (scopeEl) scopeEl.textContent = role.badge;
+
+      renderSidebarNav();
+      renderOverview();
+      renderDepartments();
+      renderEmployeeMgmt();
+      renderEmployees();
+      renderProjects();
+      renderRequests();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', renderAll);
+    } else {
+      renderAll();
+    }
+  </script>
+</body>
+</html>
