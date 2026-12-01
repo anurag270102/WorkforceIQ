@@ -1,0 +1,275 @@
+// WorkforceIQ logical PostgreSQL model.
+// Paste this file into dbdiagram.io. See database-design.md for design notes.
+
+Enum role_scope {
+  organization
+  platform
+}
+
+Enum skill_level {
+  beginner
+  intermediate
+  advanced
+  expert
+}
+
+Enum project_status {
+  planned
+  active
+  completed
+}
+
+Table organizations {
+  id uuid [pk, default: `gen_random_uuid()`]
+  name varchar(200) [not null]
+  industry varchar(120)
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  is_delete boolean [not null, default: false]
+  deleted_at timestamptz
+
+  checks {
+    `is_delete = (deleted_at IS NOT NULL)` [name: 'chk_organizations_soft_delete_pair']
+  }
+}
+
+Table users {
+  id uuid [pk, default: `gen_random_uuid()`]
+  organization_id uuid [note: 'Null only for platform-only accounts.']
+  email varchar(320) [not null]
+  display_name varchar(200) [not null]
+  password_hash varchar(255) [not null, note: 'Password-specific hash; never plaintext.']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  is_delete boolean [not null, default: false]
+  deleted_at timestamptz
+
+  indexes {
+    (organization_id, id) [unique]
+    (`lower(email)`) [unique]
+  }
+
+  checks {
+    `is_delete = (deleted_at IS NOT NULL)` [name: 'chk_users_soft_delete_pair']
+  }
+}
+
+Table refresh_tokens {
+  id uuid [pk, default: `gen_random_uuid()`]
+  organization_id uuid [note: 'Mirrors the user organization; null for platform-only accounts.']
+  user_id uuid [not null]
+  token_hash varchar(255) [not null, unique, note: 'Hash only; never store the raw refresh token.']
+  created_at timestamptz [not null, default: `now()`]
+  expires_at timestamptz [not null]
+  last_used_at timestamptz
+  revoked_at timestamptz
+
+}
+
+// Keep code stable across versions and unique across logical roles.
+// Each edit inserts a row with the same role_id and the next version.
+Table roles {
+  role_id uuid [not null]
+  version integer [not null]
+  code varchar(50) [not null, note: 'Examples: org_admin, dept_manager, employee, platform_admin.']
+  name varchar(100) [not null]
+  scope role_scope [not null]
+  is_active boolean [not null, default: true]
+  description text
+  changed_by_user_id uuid
+  changed_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (role_id, version) [pk]
+  }
+
+  checks {
+    `version > 0` [name: 'chk_roles_version_positive']
+  }
+}
+
+// Tenant-scoped role assignments require the user's organization_id.
+// Platform-scoped roles use a NULL organization_id; validate role scope in application logic or a database trigger.
+Table user_roles {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null]
+  role_id uuid [not null]
+  role_version integer [not null]
+  organization_id uuid
+  granted_by_user_id uuid
+  created_at timestamptz [not null, default: `now()`]
+  is_delete boolean [not null, default: false]
+  deleted_at timestamptz
+
+  indexes {
+    (organization_id, user_id, role_id) [unique]
+  }
+
+  checks {
+    `is_delete = (deleted_at IS NOT NULL)` [name: 'chk_user_roles_soft_delete_pair']
+    `role_version > 0` [name: 'chk_user_roles_role_version_positive']
+  }
+}
+
+Table departments {
+  id uuid [pk, default: `gen_random_uuid()`]
+  organization_id uuid [not null]
+  previous_department_id uuid [note: 'Previous record in this department version chain, if any.']
+  version integer [not null, default: 1]
+  is_current boolean [not null, default: true]
+  name varchar(160) [not null, note: 'Unique among current department versions per organization.']
+  lead_employee_id uuid
+  is_active boolean [not null, default: true]
+  changed_by_user_id uuid
+  reason text
+  changed_at timestamptz [not null, default: `now()`]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  is_delete boolean [not null, default: false]
+  deleted_at timestamptz
+
+  indexes {
+    (organization_id, id) [unique]
+  }
+
+  checks {
+    `is_delete = (deleted_at IS NOT NULL)` [name: 'chk_departments_soft_delete_pair']
+    `version > 0` [name: 'chk_departments_version_positive']
+  }
+}
+
+Table employees {
+  id uuid [pk, default: `gen_random_uuid()`]
+  organization_id uuid [not null]
+  user_id uuid
+  department_id uuid
+  name varchar(200) [not null]
+  work_email varchar(320) [not null]
+  job_title varchar(200) [not null]
+  allocation_percent numeric(5,2) [not null, default: 0, note: 'Must be between 0 and 100.']
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  is_delete boolean [not null, default: false]
+  deleted_at timestamptz
+
+  indexes {
+    (organization_id, id) [unique]
+    (organization_id, user_id) [unique]
+    (organization_id, `lower(work_email)`) [unique]
+  }
+
+  checks {
+    `allocation_percent >= 0 AND allocation_percent <= 100` [name: 'chk_employees_allocation_percent']
+    `is_delete = (deleted_at IS NOT NULL)` [name: 'chk_employees_soft_delete_pair']
+  }
+}
+
+Table skills {
+  id uuid [pk, default: `gen_random_uuid()`]
+  name varchar(120) [not null]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (`lower(name)`) [unique]
+  }
+}
+
+Table employee_skills {
+  organization_id uuid [not null]
+  employee_id uuid [not null]
+  skill_id uuid [not null]
+  level skill_level [not null]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (employee_id, skill_id) [pk]
+  }
+}
+
+Table projects {
+  id uuid [pk, default: `gen_random_uuid()`]
+  organization_id uuid [not null]
+  code varchar(40) [not null]
+  name varchar(200) [not null]
+  description text
+  status project_status [not null, default: 'planned']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  is_delete boolean [not null, default: false]
+  deleted_at timestamptz
+
+  indexes {
+    (organization_id, id) [unique]
+    (organization_id, code) [unique]
+  }
+
+  checks {
+    `is_delete = (deleted_at IS NOT NULL)` [name: 'chk_projects_soft_delete_pair']
+  }
+}
+
+Table project_required_skills {
+  organization_id uuid [not null]
+  project_id uuid [not null]
+  skill_id uuid [not null]
+  minimum_level skill_level
+
+  indexes {
+    (project_id, skill_id) [pk]
+  }
+}
+
+Table project_assignments {
+  id uuid [pk, default: `gen_random_uuid()`]
+  organization_id uuid [not null]
+  project_id uuid [not null]
+  employee_id uuid [not null]
+  allocation_percent numeric(5,2) [not null, note: 'Must be between 0 and 100.']
+  start_date date
+  end_date date
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  is_delete boolean [not null, default: false]
+  deleted_at timestamptz
+
+  checks {
+    `allocation_percent >= 0 AND allocation_percent <= 100` [name: 'chk_project_assignments_allocation_percent']
+    `end_date IS NULL OR start_date IS NULL OR end_date >= start_date` [name: 'chk_project_assignments_date_range']
+    `is_delete = (deleted_at IS NOT NULL)` [name: 'chk_project_assignments_soft_delete_pair']
+  }
+}
+
+Ref: users.organization_id > organizations.id
+Ref: refresh_tokens.user_id > users.id
+Ref: refresh_tokens.(organization_id, user_id) > users.(organization_id, id)
+
+Ref: roles.changed_by_user_id > users.id
+
+Ref: user_roles.user_id > users.id
+Ref: user_roles.(role_id, role_version) > roles.(role_id, version)
+Ref: user_roles.organization_id > organizations.id
+Ref: user_roles.granted_by_user_id > users.id
+Ref: user_roles.(organization_id, user_id) > users.(organization_id, id)
+
+Ref: departments.organization_id > organizations.id
+Ref: departments.(organization_id, previous_department_id) > departments.(organization_id, id)
+Ref: departments.(organization_id, lead_employee_id) > employees.(organization_id, id)
+Ref: departments.(organization_id, changed_by_user_id) > users.(organization_id, id)
+
+Ref: employees.organization_id > organizations.id
+Ref: employees.(organization_id, user_id) > users.(organization_id, id)
+Ref: employees.(organization_id, department_id) > departments.(organization_id, id)
+
+Ref: employee_skills.(organization_id, employee_id) > employees.(organization_id, id)
+Ref: employee_skills.skill_id > skills.id
+
+Ref: projects.organization_id > organizations.id
+Ref: project_required_skills.(organization_id, project_id) > projects.(organization_id, id)
+Ref: project_required_skills.skill_id > skills.id
+
+Ref: project_assignments.(organization_id, project_id) > projects.(organization_id, id)
+Ref: project_assignments.(organization_id, employee_id) > employees.(organization_id, id)
+
