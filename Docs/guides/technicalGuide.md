@@ -12,7 +12,7 @@ This guide recommends the runtime, frameworks, and development conventions for t
 | Frontend | React + TypeScript + Vite | Build the browser application and its development/build workflow. |
 | Frontend styling | Tailwind CSS | Recreate the reference design with project-managed styles rather than the prototype's CDN script. |
 | Backend | Node.js + TypeScript + Express 5 | Provide the HTTP API and run application use cases. |
-| Database | PostgreSQL | Relational storage for organizations, employees, departments, skills, projects, and requests. See the [database design](./database-design/database-design.md). |
+| Database | PostgreSQL | Relational storage for organizations, employees, departments, skills, projects, and requests. See the [database design](../databaseDesign/databaseDesign.md). |
 
 Use the latest compatible stable package releases when implementation begins, and commit the package lockfile so installs are reproducible. Node.js 24 is listed as LTS by the [official Node.js release page](https://nodejs.org/en/about/previous-releases). Use a currently supported stable PostgreSQL release and keep its version consistent across development, testing, and production.
 
@@ -26,12 +26,12 @@ Use the latest compatible stable package releases when implementation begins, an
 
 ## Frontend technical responsibilities
 
-- **React** renders the user interface using the Atomic Design structure described in the [architecture guide](./architecture-proposal.md).
+- **React** renders the user interface using the Atomic Design structure described in the [architecture guide](../folderArchitecture/folderArchitecture.md).
 - **TypeScript** provides types for components, feature state, and API responses.
 - **Vite** runs the local frontend development server and produces the production bundle.
 - **Tailwind CSS** supplies styling through the frontend build pipeline. Avoid loading Tailwind from a CDN in the implemented application.
 - Frontend services call backend HTTP endpoints; components should not directly access persistence or backend internals.
-- Match the reference UI and flows in `workforceiq_staffing_skills_portal.html` as features are implemented.
+- Match the reference UI and flows in the [portal reference](./workforceiq.html) as features are implemented.
 
 ## Backend technical responsibilities
 
@@ -39,5 +39,13 @@ Use the latest compatible stable package releases when implementation begins, an
 - **TypeScript** provides types across use cases, HTTP interfaces, and infrastructure contracts.
 - **Express 5** hosts the HTTP API. Routes/controllers and validation belong in `interface/`; application behavior belongs in `usecase/`.
 - **PostgreSQL** is the recommended database for the portal's related organizational and staffing records. Infrastructure repositories implement the contracts consumed by use cases and isolate SQL/database details from business logic.
-- **Authentication** is WorkforceIQ-managed: registration/login uses email and password; store only a password-specific hash (Argon2id recommended). Issue a short-lived signed access token and a refresh token. Send the access token as `Authorization: Bearer <token>`; rotate and revoke refresh tokens, store only their hashes, and preferably deliver them in a `Secure`, `HttpOnly`, `SameSite` cookie.
+- **Authentication** is WorkforceIQ-managed: registration/login uses email and password; hash passwords with bcrypt and never store plaintext passwords. Issue a short-lived signed access token and a refresh token. Send the access token as `Authorization: Bearer <token>`; rotate and revoke refresh tokens, store only their hashes, and preferably deliver them in a `Secure`, `HttpOnly`, `SameSite` cookie.
 - Keep configuration in environment variables; validate required configuration when the service starts.
+
+## Linting, formatting, and Git hooks
+
+- Use ESLint with its recommended JavaScript and TypeScript rules. Treat unused variables, explicit `any`, loose equality, and missing control-flow braces as errors.
+- In the frontend, enable the recommended React Hooks rules and React Refresh checks. Allow `console.warn` and `console.error`; avoid `console.log` in committed code.
+- Use Prettier for formatting, with single quotes, semicolons, 2-space indentation, trailing commas, a 100-character print width, and LF line endings. Keep formatting rules out of ESLint.
+- Use Husky with `lint-staged` for the pre-commit hook. Run ESLint autofix and Prettier on staged files so unrelated files are not changed.
+- The pre-push hook must run lint checks and production builds for both frontend and backend. Reject the push if any check fails.

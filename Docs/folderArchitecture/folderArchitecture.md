@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This guide explains the responsibility of each frontend and backend folder. It is an architecture reference only; it does not create or implement the applications. See [technical-guide.md](./technical-guide.md) for the recommended stack and runtime versions. Use `workforceiq_staffing_skills_portal.html` as the frontend visual and functional reference.
+This guide explains the responsibility of each frontend and backend folder. It is an architecture reference only; it does not create or implement the applications. See the [technical guide](../guides/technicalGuide.md) for the recommended stack and runtime versions. Use the [portal reference](../guides/workforceiq.html) as the frontend visual and functional reference.
 
 ## Repository layout guide
 
@@ -50,16 +50,21 @@ WorkforceIQ/
 │       │   ├── middleware/
 │       │   └── utils/
 │       └── shared/              # Cross-cutting backend utilities
-└── docs/
-    ├── architecture-proposal.md
-    ├── technical-guide.md
-    └── database-design/
-        ├── database-design.md
+└── Docs/
+    ├── README.md
+    ├── guides/
+    │   ├── technicalGuide.md
+    │   ├── dependenciesGuide.md
+    │   └── workforceiq.html
+    ├── folderArchitecture/
+    │   └── folderArchitecture.md
+    └── databaseDesign/
+        ├── databaseDesign.md
         └── workforceiq.dbml
 ```
 
-The root contains separate `frontend/` and `backend/` applications plus `docs/` for project guides. `frontend/` owns browser UI; `backend/` owns the HTTP API, application use cases, and persistence integrations.
-See [database-design.md](./database-design/database-design.md) for the proposed PostgreSQL data model.
+The root contains separate `frontend/` and `backend/` applications plus `Docs/` for project guides. `frontend/` owns browser UI; `backend/` owns the HTTP API, application use cases, and persistence integrations.
+See the [dependencies guide](../guides/dependenciesGuide.md) for frontend and backend packages, and the [database design](../databaseDesign/databaseDesign.md) for the proposed PostgreSQL data model.
 
 ## Frontend: Atomic Design
 
