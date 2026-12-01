@@ -2,7 +2,7 @@
 
 ## Purpose and status
 
-This document proposes a logical PostgreSQL model for the WorkforceIQ features represented in `workforceiq_staffing_skills_portal.html`. It is a design guide only: it does not create migrations, database instances, or application code. Review and approve the model before implementation.
+This document proposes a logical PostgreSQL model for the WorkforceIQ features represented in the [portal reference](../guides/workforceiq.html). It is a design guide only: it does not create migrations, database instances, or application code. Review and approve the model before implementation.
 
 The design normalizes organization, department, employee, skill, project, project-assignment, and status-history data. User-facing Requests and open-position requisition workflows are out of scope for this database model for now. Dashboard KPIs and project matches are derived from normalized records rather than stored as display strings.
 
@@ -49,7 +49,7 @@ Organizations are the tenant boundary. Deactivated organizations should be denie
 - `created_at`, `updated_at`
 - `is_delete`, `deleted_at`
 
-The backend verifies email/password credentials during login. Hash passwords with a password-specific algorithm such as Argon2id; do not encrypt or store plaintext passwords.
+The backend verifies email/password credentials during login. Hash passwords with bcrypt; do not encrypt or store plaintext passwords.
 
 An organization-scoped user belongs to one organization through `users.organization_id`. A null organization is reserved for platform-only accounts, such as a future super admin. This design does not support one user account belonging to multiple organizations; use a membership table instead if that requirement changes.
 
