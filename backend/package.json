@@ -1,0 +1,44 @@
+{
+  "name": "workforceiq-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev": "npm run api-docs:build && cross-env NODE_ENV=development tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.json && tsc-alias -p tsconfig.json",
+    "api-docs:build": "swagger-cli bundle api-docs/openapi.yaml --outfile api-docs/_openapi.json --type json",
+    "format": "prettier --write \"src/**/*.ts\" package.json tsconfig.json",
+    "format:check": "prettier --check \"src/**/*.ts\" package.json tsconfig.json",
+    "prepare": "cd .. && husky backend/.husky",
+    "start": "node dist/server.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "joi": "^18.3.2",
+    "pg": "^8.13.1",
+    "reflect-metadata": "^0.2.2",
+    "swagger-ui-express": "^5.0.1",
+    "typeorm": "^1.1.4",
+    "winston": "^3.17.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.11.10",
+    "@types/swagger-ui-express": "^4.1.8",
+    "cross-env": "^10.1.0",
+    "husky": "^9.1.7",
+    "prettier": "^3.6.2",
+    "swagger-cli": "^4.0.4",
+    "tsc-alias": "^1.9.12",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

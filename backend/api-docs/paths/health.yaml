@@ -1,0 +1,26 @@
+get:
+  operationId: getHealth
+  summary: Check API and database health
+  tags:
+    - Health
+  parameters:
+    - $ref: ../parameters/acceptLanguage.yaml
+  responses:
+    '200':
+      description: API and database are healthy.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/common/healthResponse.yaml
+    '503':
+      description: Database is unavailable.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/common/healthUnavailableResponse.yaml
+    '500':
+      description: An unexpected server error occurred.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/common/errorResponse.yaml

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+backend/docker/.env
+backend/docker/.env.docker
+backend/.env
+/backend/api-docs/_openapi.json

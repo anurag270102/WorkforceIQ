@@ -1,0 +1,12 @@
+{
+  "common": {
+    "invalidRequest": "Invalid request."
+  },
+  "errors": {
+    "routeNotFound": "Route not found.",
+    "internalServerError": "Internal server error."
+  },
+  "validation": {
+    "requestValidationFailed": "Request validation failed."
+  }
+}

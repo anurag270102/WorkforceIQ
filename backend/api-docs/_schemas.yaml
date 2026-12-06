@@ -1,0 +1,6 @@
+ErrorResponse:
+  $ref: ./schemas/common/errorResponse.yaml
+HealthResponse:
+  $ref: ./schemas/common/healthResponse.yaml
+HealthUnavailableResponse:
+  $ref: ./schemas/common/healthUnavailableResponse.yaml

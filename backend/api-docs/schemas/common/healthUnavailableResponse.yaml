@@ -1,0 +1,13 @@
+type: object
+required:
+  - status
+  - database
+properties:
+  status:
+    type: string
+    enum:
+      - error
+  database:
+    type: string
+    enum:
+      - unavailable
