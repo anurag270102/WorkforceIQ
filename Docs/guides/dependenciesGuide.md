@@ -1,6 +1,6 @@
 # Frontend and Backend Dependencies
 
-Recommended dependencies for the planned WorkforceIQ applications. These are suggestions; the application manifests have not been created yet.
+Dependencies for the WorkforceIQ backend starter and recommended frontend packages. Backend versions are managed by `backend/package.json` and its npm lockfile; the frontend manifest has not been created yet.
 
 ## Frontend
 
@@ -19,18 +19,16 @@ Recommended dependencies for the planned WorkforceIQ applications. These are sug
 | Dependency | Purpose |
 | --- | --- |
 | Express (`express`) | Create the HTTP server and API routes. |
-| CORS (`cors`) | Control which browser origins can access the API. |
 | Express JSON middleware (`express.json()`) | Parse JSON request bodies; this is built into Express and needs no separate package. |
+| CORS (`cors`) | Allow credentialed browser requests from the configured frontend origins. |
+| Swagger UI (`swagger-ui-express`) | Serve interactive API documentation in development. |
 | dotenv (`dotenv`) | Load environment variables for local development. |
-| Joi (`joi`) | Validate request data and application configuration. |
-| TypeORM (`typeorm`) | Map application entities to relational database records. |
-| PostgreSQL driver (`pg`) | Connect the backend to PostgreSQL. PostgreSQL itself is installed or hosted separately. |
-| `reflect-metadata` | Provide runtime metadata required by TypeORM entities. |
-| Swagger JSDoc (`swagger-jsdoc`) | Generate an OpenAPI specification from API documentation comments. |
-| Swagger UI Express (`swagger-ui-express`) | Serve interactive API documentation. |
+| PostgreSQL driver (`pg`) | Connect the backend to PostgreSQL, which runs in Docker Compose. |
 | TypeScript (`typescript`) | Add static typing to backend code. |
-| tsx (`tsx`) | Run TypeScript during backend development. |
-| `@types/*` packages | Provide TypeScript definitions for dependencies that do not include them. |
+| tsx (`tsx`) | Run and watch TypeScript during backend development. |
+| `@types/cors`, `@types/express`, `@types/node`, `@types/pg`, `@types/swagger-ui-express` | Provide TypeScript definitions for the backend dependencies. |
+
+The backend currently uses the PostgreSQL driver directly. Joi validates request bodies, and CORS allows credentialed requests only from origins listed in `CORS_ORIGINS` (default: `http://localhost:5173`). Modular OpenAPI YAML files live in `backend/api-docs`; run `npm run api-docs:build` from `backend` to bundle them as JSON. Swagger UI is available at `/api-docs` only in development.
 
 ## Development and quality tools
 
@@ -43,6 +41,7 @@ Recommended dependencies for the planned WorkforceIQ applications. These are sug
 | ESLint Prettier compatibility (`eslint-config-prettier`) | Disable ESLint formatting rules that conflict with Prettier. |
 | Husky (`husky`) | Run configured checks through Git hooks. |
 | lint-staged (`lint-staged`) | Run checks on staged files before commits. |
+| `@apidevtools/swagger-parser`, `cross-env` | Bundle OpenAPI references and set the development environment consistently across platforms. |
 
 ## Authentication (when implemented)
 

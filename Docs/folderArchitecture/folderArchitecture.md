@@ -2,54 +2,27 @@
 
 ## Purpose
 
-This guide explains the responsibility of each frontend and backend folder. It is an architecture reference only; it does not create or implement the applications. See the [technical guide](../guides/technicalGuide.md) for the recommended stack and runtime versions. Use the [portal reference](../guides/workforceiq.html) as the frontend visual and functional reference.
+This guide explains the responsibility of each frontend and backend folder. The backend starter, Docker Compose setup, and PostgreSQL initialization schema are implemented; the frontend structure remains a guide until the frontend application is created. See the [technical guide](../guides/technicalGuide.md) for the stack and runtime versions. Use the [portal reference](../guides/workforceiq.html) as the frontend visual and functional reference.
 
 ## Repository layout guide
 
 ```text
 WorkforceIQ/
-├── frontend/
-│   └── src/
-│       ├── app/                 # App entry point, routing, and global providers
-│       ├── assets/              # Images, icons, and fonts
-│       ├── components/
-│       │   ├── atoms/           # Buttons, inputs, labels, badges
-│       │   ├── molecules/       # Search fields, form fields, compact controls
-│       │   ├── organisms/       # Sidebar, headers, tables, dashboard sections
-│       │   └── templates/       # Reusable page layouts
-│       ├── features/            # Feature-specific UI and state
-│       │   ├── dashboard/
-│       │   ├── departments/
-│       │   ├── employees/
-│       │   ├── projects/
-│       │   ├── requests/
-│       │   ├── authentication/
-│       │   └── platform-admin/  # Future: cross-organization administration
-│       ├── pages/               # Route-level screens composed from features
-│       ├── services/            # API client and backend communication
-│       ├── hooks/               # Shared React hooks
-│       ├── types/               # Shared frontend TypeScript types
-│       └── styles/              # Global styles and design tokens
 ├── backend/
 │   └── src/
-│       ├── domain/
-│       │   ├── entities/
-│       │   ├── types/
-│       │   ├── schemas/
-│       │   └── errors/
-│       ├── usecase/             # Business logic and application workflows
-│       │   ├── [feature]/
-│       │   └── platform-admin/  # Future: organization management
+│       ├── app.ts               # Express application and middleware
+│       ├── server.ts            # HTTP server startup and shutdown
 │       ├── interface/
-│       │   ├── validation/
-│       │   └── routes/
-│       │       └── controllers/
-│       ├── infrastructure/
-│       │   ├── repository/
-│       │   ├── config/
-│       │   ├── middleware/
-│       │   └── utils/
-│       └── shared/              # Cross-cutting backend utilities
+│       │   └── routes/          # HTTP routes (health check)
+│       └── infrastructure/
+│           ├── config/          # Environment configuration
+│           └── database/        # PostgreSQL connection pool
+├── frontend/                    # Planned frontend application
+│   ├── docker/
+│   │   ├── docker-compose.yml   # API and PostgreSQL services
+│   │   └── .env.example         # Local Compose settings
+│   └── db/
+│       └── init.sql             # Initial PostgreSQL schema
 └── Docs/
     ├── README.md
     ├── guides/
@@ -63,7 +36,7 @@ WorkforceIQ/
         └── workforceiq.dbml
 ```
 
-The root contains separate `frontend/` and `backend/` applications plus `Docs/` for project guides. `frontend/` owns browser UI; `backend/` owns the HTTP API, application use cases, and persistence integrations.
+The root contains the backend application and project documentation. The backend contains its API, Docker configuration, and database initialization SQL. `frontend/` is planned; when added, it will own the browser UI.
 See the [dependencies guide](../guides/dependenciesGuide.md) for frontend and backend packages, and the [database design](../databaseDesign/databaseDesign.md) for the proposed PostgreSQL data model.
 
 ## Frontend: Atomic Design
@@ -84,6 +57,10 @@ See the [dependencies guide](../guides/dependenciesGuide.md) for frontend and ba
 - **Infrastructure** contains technical implementations and runtime concerns. `repository/` implements the data access contracts required by use cases; `config/` loads and exposes application configuration; `middleware/` contains framework-specific request middleware such as authentication, authorization, and error handling; `utils/` contains infrastructure-only technical helpers. Keep framework- and vendor-specific code here, and keep business logic in `usecase/`.
 - **Shared** holds genuinely cross-cutting backend utilities and types that do not belong to a specific feature or layer. Keep it small to avoid turning it into a catch-all.
 - Dependencies should point inward: interface and infrastructure may depend on use cases and domain; use cases may depend on domain; domain remains independent. Inject repository implementations from infrastructure into use cases through the declared contracts.
+
+### Backend filename convention
+
+Use camelCase for backend source filenames, including multiword names. For example, name the health-check use case `healthCheck.useCase.ts`.
 
 ### Backend dependency flow
 

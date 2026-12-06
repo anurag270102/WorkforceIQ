@@ -2,11 +2,11 @@
 
 ## Purpose and status
 
-This document proposes a logical PostgreSQL model for the WorkforceIQ features represented in the [portal reference](../guides/workforceiq.html). It is a design guide only: it does not create migrations, database instances, or application code. Review and approve the model before implementation.
+This document describes the logical PostgreSQL model for the WorkforceIQ features represented in the [portal reference](../guides/workforceiq.html). The initial schema is implemented in [`init.sql`](../../backend/db/init.sql) and loaded by Docker Compose when a new PostgreSQL data volume is initialized. This initialization script is not a migration system; apply later schema changes as migrations.
 
 The design normalizes organization, department, employee, skill, project, project-assignment, and status-history data. User-facing Requests and open-position requisition workflows are out of scope for this database model for now. Dashboard KPIs and project matches are derived from normalized records rather than stored as display strings.
 
-The table definitions below come first, followed by the ER diagram. The separate [workforceiq.dbml](./workforceiq.dbml) file contains the same model in DBML format for importing into dbdiagram.io; DBML is diagram input, not executable migration SQL.
+The table definitions below come first, followed by the ER diagram. The separate [workforceiq.dbml](./workforceiq.dbml) file contains the logical model in DBML format for importing into dbdiagram.io; DBML is diagram input, not executable migration SQL.
 
 ## Design principles
 
