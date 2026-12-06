@@ -1,5 +1,6 @@
 import 'reflect-metadata';
 import { DataSource } from 'typeorm';
+import { entities } from '@/domain/entities/index.js';
 import { config } from '@/infrastructure/config/env.js';
 
 export const dataSource = new DataSource({
@@ -11,6 +12,7 @@ export const dataSource = new DataSource({
   password: config.database.password,
   ssl: config.database.ssl ? { rejectUnauthorized: false } : false,
   synchronize: config.database.synchronize,
-  entities: [],
+  entities,
   migrations: [],
+  logging:true,
 });

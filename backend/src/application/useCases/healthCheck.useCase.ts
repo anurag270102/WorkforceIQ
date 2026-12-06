@@ -1,4 +1,4 @@
-import type { HealthStatus } from '@/domain/healthCheck/healthStatus.js';
+import type { HealthStatus } from '@/domain/type/healthStatus.js';
 import { dataSource } from '@/infrastructure/database/dataSource.js';
 import { logger } from '@/infrastructure/utils/logging/logger.js';
 
