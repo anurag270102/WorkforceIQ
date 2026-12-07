@@ -5,9 +5,9 @@ import { logger } from '@/infrastructure/utils/logging/logger.js';
 export const checkHealth = async (): Promise<HealthStatus> => {
   try {
     await dataSource.query('SELECT 1');
-    return { status: 'ok', database: 'connected' };
+    return { success: true, status: 'ok', database: 'connected' };
   } catch (error) {
     logger.error('Health check could not reach PostgreSQL', { error });
-    return { status: 'error', database: 'unavailable' };
+    return { success: false, status: 'error', database: 'unavailable' };
   }
 };

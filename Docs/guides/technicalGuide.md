@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This guide documents the runtime, frameworks, and development conventions for the WorkforceIQ frontend and backend. The backend starter and Docker-based PostgreSQL development setup are implemented; the frontend stack remains a recommendation.
+This guide documents the runtime, frameworks, and development conventions for the WorkforceIQ frontend and backend. The React/Vite frontend foundation, backend starter, and Docker-based PostgreSQL development setup are implemented.
 
 ## Recommended stack
 
@@ -49,5 +49,5 @@ The backend package manifest and lockfile pin its dependencies for reproducible 
 - Use ESLint with its recommended JavaScript and TypeScript rules. Treat unused variables, explicit `any`, loose equality, and missing control-flow braces as errors.
 - In the frontend, enable the recommended React Hooks rules and React Refresh checks. Allow `console.warn` and `console.error`; avoid `console.log` in committed code.
 - Use Prettier for formatting, with single quotes, semicolons, 2-space indentation, trailing commas, a 100-character print width, and LF line endings. Keep formatting rules out of ESLint.
-- Use Husky with `lint-staged` for the pre-commit hook. Run ESLint autofix and Prettier on staged files so unrelated files are not changed.
-- The pre-push hook must run lint checks and production builds for both frontend and backend. Reject the push if any check fails.
+- Use the root-level Husky pre-commit hook with `lint-staged`. Run ESLint autofix and Prettier on staged frontend files so unrelated files are not changed; the hook also builds the backend.
+- Before pushing, run the frontend lint, format check, and production build, plus the backend type-check and production build.

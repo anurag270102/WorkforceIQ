@@ -1,3 +1,3 @@
 export type HealthStatus =
-  | { status: 'ok'; database: 'connected' }
-  | { status: 'error'; database: 'unavailable' };
+  | { success: true; status: 'ok'; database: 'connected' }
+  | { success: false; status: 'error'; database: 'unavailable' };

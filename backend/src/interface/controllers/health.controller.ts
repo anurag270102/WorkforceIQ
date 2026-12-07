@@ -11,11 +11,11 @@ export const healthController: RequestHandler = async (
     await dataSource.query('SELECT 1');
     response
       .status(HTTP_STATUS.OK)
-      .json({ status: 'ok', database: 'connected' });
+      .json({ success: true, status: 'ok', database: 'connected' });
   } catch (error) {
     logger.error('Health check could not reach PostgreSQL', { error });
     response
       .status(HTTP_STATUS.SERVICE_UNAVAILABLE)
-      .json({ status: 'error', database: 'unavailable' });
+      .json({ success: false, status: 'error', database: 'unavailable' });
   }
 };

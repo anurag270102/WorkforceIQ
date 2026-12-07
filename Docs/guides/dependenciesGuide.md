@@ -1,6 +1,6 @@
 # Frontend and Backend Dependencies
 
-Dependencies for the WorkforceIQ backend starter and recommended frontend packages. Backend versions are managed by `backend/package.json` and its npm lockfile; the frontend manifest has not been created yet.
+Dependencies for the WorkforceIQ frontend and backend applications. Each application manages its dependencies independently in its own `package.json` and npm lockfile.
 
 ## Frontend
 
@@ -10,8 +10,8 @@ Dependencies for the WorkforceIQ backend starter and recommended frontend packag
 | TypeScript (`typescript`) | Add static typing to frontend code. |
 | Vite (`vite`) | Run the development server and build the frontend for production. |
 | React Router (`react-router-dom`) | Handle client-side page routing. |
-| React Hot Toast (`react-hot-toast`) | Display toast notifications. |
-| React Icons (`react-icons`) | Provide reusable icons from multiple icon sets. |
+| Axios (`axios`) | Make HTTP requests to the backend API. |
+| React Hot Toast (`react-hot-toast`) | Display application and API notifications. |
 | Tailwind CSS (`tailwindcss`, `@tailwindcss/vite`) | Style the interface with utility classes and integrate styling with Vite. |
 
 ## Backend
@@ -39,8 +39,8 @@ The backend currently uses the PostgreSQL driver directly. Joi validates request
 | ESLint globals (`globals`) | Define browser and Node.js global variables for linting. |
 | Prettier (`prettier`) | Format code consistently. |
 | ESLint Prettier compatibility (`eslint-config-prettier`) | Disable ESLint formatting rules that conflict with Prettier. |
-| Husky (`husky`) | Run configured checks through Git hooks. |
-| lint-staged (`lint-staged`) | Run checks on staged files before commits. |
+| Husky (`husky`, installed by the backend package) | Run repository-wide checks through Git hooks. |
+| lint-staged (`lint-staged`) | Run frontend ESLint and Prettier checks on staged files before commits. |
 | `@apidevtools/swagger-parser`, `cross-env` | Bundle OpenAPI references and set the development environment consistently across platforms. |
 
 ## Authentication (when implemented)

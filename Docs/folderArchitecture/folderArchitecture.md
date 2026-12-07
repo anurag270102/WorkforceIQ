@@ -2,12 +2,13 @@
 
 ## Purpose
 
-This guide explains the responsibility of each frontend and backend folder. The backend starter, Docker Compose setup, and PostgreSQL initialization schema are implemented; the frontend structure remains a guide until the frontend application is created. See the [technical guide](../guides/technicalGuide.md) for the stack and runtime versions. Use the [portal reference](../guides/workforceiq.html) as the frontend visual and functional reference.
+This guide explains the responsibility of each frontend and backend folder. The React/Vite frontend foundation, backend starter, Docker Compose setup, and PostgreSQL initialization schema are implemented. See the [technical guide](../guides/technicalGuide.md) for the stack and runtime versions. Use the [portal reference](../guides/workforceiq.html) as the frontend visual and functional reference.
 
 ## Repository layout guide
 
 ```text
 WorkforceIQ/
+├── .husky/                     # Repository-wide Git hooks
 ├── backend/
 │   └── src/
 │       ├── app.ts               # Express application and middleware
@@ -17,12 +18,29 @@ WorkforceIQ/
 │       └── infrastructure/
 │           ├── config/          # Environment configuration
 │           └── database/        # PostgreSQL connection pool
-├── frontend/                    # Planned frontend application
-│   ├── docker/
-│   │   ├── docker-compose.yml   # API and PostgreSQL services
-│   │   └── .env.example         # Local Compose settings
-│   └── db/
-│       └── init.sql             # Initial PostgreSQL schema
+├── frontend/
+│   ├── src/
+│   │   ├── app/App.tsx          # Application setup and routing
+│   │   ├── config/
+│   │   │   ├── locales/en.json  # English strings
+│   │   │   ├── locales/gu.json  # Gujarati strings
+│   │   │   ├── api.ts           # Backend URL and endpoint configuration
+│   │   │   ├── language.ts      # Language constants and configuration
+│   │   │   └── routes.ts        # Frontend route constants
+│   │   ├── components/
+│   │   │   ├── atoms/
+│   │   │   ├── molecules/
+│   │   │   ├── organisms/
+│   │   │   ├── pages/
+│   │   │   └── templates/       # Shared Atomic Design components and pages
+│   │   ├── context/             # Shared React context providers
+│   │   ├── hooks/               # Shared React hooks
+│   │   ├── main.tsx             # Browser entry point
+│   │   ├── services/api/        # API client and health-check endpoint call
+│   │   ├── styles/              # Global CSS and Tailwind entry point
+│   │   └── utils/               # Shared utility functions
+│   ├── eslint.config.js
+│   └── vite.config.ts
 └── Docs/
     ├── README.md
     ├── guides/
@@ -36,8 +54,10 @@ WorkforceIQ/
         └── workforceiq.dbml
 ```
 
-The root contains the backend application and project documentation. The backend contains its API, Docker configuration, and database initialization SQL. `frontend/` is planned; when added, it will own the browser UI.
+The root contains the backend application, frontend application, and project documentation. The backend contains its API, Docker configuration, and database initialization SQL. The frontend owns the browser UI, with route-level pages in `src/components/pages/` and shared UI organized by Atomic Design.
 See the [dependencies guide](../guides/dependenciesGuide.md) for frontend and backend packages, and the [database design](../databaseDesign/databaseDesign.md) for the proposed PostgreSQL data model.
+
+Add `src/services/`, `src/types/`, and `src/assets/` when API integrations, shared frontend types, or local assets are introduced.
 
 ## Frontend: Atomic Design
 
@@ -46,7 +66,7 @@ See the [dependencies guide](../guides/dependenciesGuide.md) for frontend and ba
 - **Organisms** compose molecules and atoms into substantial UI sections, such as navigation, employee tables, and dashboard panels.
 - **Templates** define reusable page layouts and content slots.
 - **Pages** connect route-level content to feature behavior.
-- **Features** own feature-specific components, state, and interactions. They can compose shared atomic components but should not duplicate them.
+- Feature-specific behavior belongs with its relevant page; shared UI belongs in the appropriate Atomic Design component folder.
 - **App** owns routing and application-wide setup; **services** contain API communication rather than UI rendering.
 
 ## Backend: Clean Architecture

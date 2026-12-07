@@ -1,0 +1,2 @@
+cd frontend && npm run precommit
+cd ../backend && npm run build
