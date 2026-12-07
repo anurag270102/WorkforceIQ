@@ -1,0 +1,10 @@
+name: Accept-Language
+in: header
+required: false
+description: Use `en` or `gu`. Missing or unsupported values default to English.
+schema:
+  type: string
+  enum:
+    - en
+    - gu
+  default: en

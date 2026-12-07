@@ -1,0 +1,2 @@
+- name: Health
+  description: API and database health checks.

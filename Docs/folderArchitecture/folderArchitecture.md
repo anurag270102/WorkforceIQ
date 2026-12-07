@@ -2,54 +2,45 @@
 
 ## Purpose
 
-This guide explains the responsibility of each frontend and backend folder. It is an architecture reference only; it does not create or implement the applications. See the [technical guide](../guides/technicalGuide.md) for the recommended stack and runtime versions. Use the [portal reference](../guides/workforceiq.html) as the frontend visual and functional reference.
+This guide explains the responsibility of each frontend and backend folder. The React/Vite frontend foundation, backend starter, Docker Compose setup, and PostgreSQL initialization schema are implemented. See the [technical guide](../guides/technicalGuide.md) for the stack and runtime versions. Use the [portal reference](../guides/workforceiq.html) as the frontend visual and functional reference.
 
 ## Repository layout guide
 
 ```text
 WorkforceIQ/
-├── frontend/
-│   └── src/
-│       ├── app/                 # App entry point, routing, and global providers
-│       ├── assets/              # Images, icons, and fonts
-│       ├── components/
-│       │   ├── atoms/           # Buttons, inputs, labels, badges
-│       │   ├── molecules/       # Search fields, form fields, compact controls
-│       │   ├── organisms/       # Sidebar, headers, tables, dashboard sections
-│       │   └── templates/       # Reusable page layouts
-│       ├── features/            # Feature-specific UI and state
-│       │   ├── dashboard/
-│       │   ├── departments/
-│       │   ├── employees/
-│       │   ├── projects/
-│       │   ├── requests/
-│       │   ├── authentication/
-│       │   └── platform-admin/  # Future: cross-organization administration
-│       ├── pages/               # Route-level screens composed from features
-│       ├── services/            # API client and backend communication
-│       ├── hooks/               # Shared React hooks
-│       ├── types/               # Shared frontend TypeScript types
-│       └── styles/              # Global styles and design tokens
+├── .husky/                     # Repository-wide Git hooks
 ├── backend/
 │   └── src/
-│       ├── domain/
-│       │   ├── entities/
-│       │   ├── types/
-│       │   ├── schemas/
-│       │   └── errors/
-│       ├── usecase/             # Business logic and application workflows
-│       │   ├── [feature]/
-│       │   └── platform-admin/  # Future: organization management
+│       ├── app.ts               # Express application and middleware
+│       ├── server.ts            # HTTP server startup and shutdown
 │       ├── interface/
-│       │   ├── validation/
-│       │   └── routes/
-│       │       └── controllers/
-│       ├── infrastructure/
-│       │   ├── repository/
-│       │   ├── config/
-│       │   ├── middleware/
-│       │   └── utils/
-│       └── shared/              # Cross-cutting backend utilities
+│       │   └── routes/          # HTTP routes (health check)
+│       └── infrastructure/
+│           ├── config/          # Environment configuration
+│           └── database/        # PostgreSQL connection pool
+├── frontend/
+│   ├── src/
+│   │   ├── app/App.tsx          # Application setup and routing
+│   │   ├── config/
+│   │   │   ├── locales/en.json  # English strings
+│   │   │   ├── locales/gu.json  # Gujarati strings
+│   │   │   ├── api.ts           # Backend URL and endpoint configuration
+│   │   │   ├── language.ts      # Language constants and configuration
+│   │   │   └── routes.ts        # Frontend route constants
+│   │   ├── components/
+│   │   │   ├── atoms/
+│   │   │   ├── molecules/
+│   │   │   ├── organisms/
+│   │   │   ├── pages/
+│   │   │   └── templates/       # Shared Atomic Design components and pages
+│   │   ├── context/             # Shared React context providers
+│   │   ├── hooks/               # Shared React hooks
+│   │   ├── main.tsx             # Browser entry point
+│   │   ├── services/api/        # API client and health-check endpoint call
+│   │   ├── styles/              # Global CSS and Tailwind entry point
+│   │   └── utils/               # Shared utility functions
+│   ├── eslint.config.js
+│   └── vite.config.ts
 └── Docs/
     ├── README.md
     ├── guides/
@@ -63,8 +54,10 @@ WorkforceIQ/
         └── workforceiq.dbml
 ```
 
-The root contains separate `frontend/` and `backend/` applications plus `Docs/` for project guides. `frontend/` owns browser UI; `backend/` owns the HTTP API, application use cases, and persistence integrations.
+The root contains the backend application, frontend application, and project documentation. The backend contains its API, Docker configuration, and database initialization SQL. The frontend owns the browser UI, with route-level pages in `src/components/pages/` and shared UI organized by Atomic Design.
 See the [dependencies guide](../guides/dependenciesGuide.md) for frontend and backend packages, and the [database design](../databaseDesign/databaseDesign.md) for the proposed PostgreSQL data model.
+
+Add `src/services/`, `src/types/`, and `src/assets/` when API integrations, shared frontend types, or local assets are introduced.
 
 ## Frontend: Atomic Design
 
@@ -73,7 +66,7 @@ See the [dependencies guide](../guides/dependenciesGuide.md) for frontend and ba
 - **Organisms** compose molecules and atoms into substantial UI sections, such as navigation, employee tables, and dashboard panels.
 - **Templates** define reusable page layouts and content slots.
 - **Pages** connect route-level content to feature behavior.
-- **Features** own feature-specific components, state, and interactions. They can compose shared atomic components but should not duplicate them.
+- Feature-specific behavior belongs with its relevant page; shared UI belongs in the appropriate Atomic Design component folder.
 - **App** owns routing and application-wide setup; **services** contain API communication rather than UI rendering.
 
 ## Backend: Clean Architecture
@@ -84,6 +77,10 @@ See the [dependencies guide](../guides/dependenciesGuide.md) for frontend and ba
 - **Infrastructure** contains technical implementations and runtime concerns. `repository/` implements the data access contracts required by use cases; `config/` loads and exposes application configuration; `middleware/` contains framework-specific request middleware such as authentication, authorization, and error handling; `utils/` contains infrastructure-only technical helpers. Keep framework- and vendor-specific code here, and keep business logic in `usecase/`.
 - **Shared** holds genuinely cross-cutting backend utilities and types that do not belong to a specific feature or layer. Keep it small to avoid turning it into a catch-all.
 - Dependencies should point inward: interface and infrastructure may depend on use cases and domain; use cases may depend on domain; domain remains independent. Inject repository implementations from infrastructure into use cases through the declared contracts.
+
+### Backend filename convention
+
+Use camelCase for backend source filenames, including multiword names. For example, name the health-check use case `healthCheck.useCase.ts`.
 
 ### Backend dependency flow
 

@@ -1,0 +1,18 @@
+type: object
+required:
+  - success
+  - status
+  - database
+properties:
+  success:
+    type: boolean
+    enum:
+      - true
+  status:
+    type: string
+    enum:
+      - ok
+  database:
+    type: string
+    enum:
+      - connected

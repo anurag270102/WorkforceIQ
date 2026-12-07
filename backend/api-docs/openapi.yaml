@@ -1,0 +1,17 @@
+openapi: 3.0.3
+info:
+  title: WorkforceIQ API
+  description: WorkforceIQ backend API.
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000
+    description: Local development server
+paths:
+  $ref: ./_paths.yaml
+tags:
+  $ref: ./_tags.yaml
+components:
+  parameters:
+    $ref: ./_parameter.yaml
+  schemas:
+    $ref: ./_schemas.yaml

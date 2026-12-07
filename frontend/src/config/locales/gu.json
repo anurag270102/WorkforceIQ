@@ -1,0 +1,21 @@
+{
+  "common": {
+    "invalidRequest": "અમાન્ય વિનંતી."
+  },
+  "errors": {
+    "routeNotFound": "આ માર્ગ મળ્યો નથી.",
+    "internalServerError": "આંતરિક સર્વર ભૂલ."
+  },
+  "validation": {
+    "requestValidationFailed": "વિનંતીની માન્યતા નિષ્ફળ ગઈ."
+  },
+  "ui": {
+    "chooseLanguage": "ભાષા પસંદ કરો",
+    "dashboardTitle": "તમારી કાર્યશક્તિ, હવે વધુ સ્પષ્ટ રીતે.",
+    "languageEnglish": "English",
+    "languageGujarati": "ગુજરાતી",
+    "loaderDescription": "અમે તમારું કાર્યસ્થળ તૈયાર કરી રહ્યા છીએ. કૃપા કરીને થોડી ક્ષણ રાહ જુઓ.",
+    "loaderLabel": "WorkforceIQ લોડ થઈ રહ્યું છે",
+    "loaderTitle": "તમારી ટીમને એકસાથે લાવી રહ્યા છીએ"
+  }
+}
